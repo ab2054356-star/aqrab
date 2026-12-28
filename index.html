@@ -212,7 +212,7 @@ function render(){
       <button class="tick" data-a="tick" aria-label="خلصت">✓</button>
     </div>`;
   }).join('');
-  O.innerHTML=`<div class="panel"><h2>المسار كامل</h2><p class="hint">كل زر يفتح Google Maps بعشرة عناوين بالترتيب. الأول يبدأ من نقطة البداية. المسافة الكلية تقريبًا ${km.toFixed(1)} كم بخط مستقيم.</p><div class="chunks">${chunks}</div></div>
+  O.innerHTML=`<div class="panel"><h2>المسار كامل</h2><p class="hint">كل زر يفتح Google Maps بعشرة عناوين بالترتيب. الأول يبدأ من نقطة البداية. المسافة الكلية تقريبًا ${km.toFixed(1)} كم بخط مستقيم.</p><div class="chunks">${chunks}</div><button class="sec" id="bCopy" style="width:100%;margin-top:10px">📋 انسخ الترتيب لتطبيق «ترتيب الشفت»</button><p class="note" id="copyMsg"></p></div>
   <div class="item"><span class="pin">🏠</span><div><b>${esc(S.start)}</b><div class="sub">نقطة البداية</div></div><span></span></div>${rows}`+
   (bad.length?`<div class="panel bad"><h2 class="err">ما لقيت مكان ${bad.length} عنوان</h2><p class="hint">تأكد من الرمز البريدي ورقم البيت. صحّحها في مربع «عناوين اليوم» فوق واضغط «رتّب من الأقرب» مرة ثانية.</p>${bad.map(s=>`<div class="sub" dir="ltr" style="text-align:right">${s.no!=null?esc(s.no)+'. ':''}${esc(full(s))}</div>`).join('')}</div>`:'');
 }
@@ -247,7 +247,13 @@ $('bGo').onclick=async()=>{
   }catch(e){$('err').textContent='صار خطأ أثناء الترتيب. جرّب مرة ثانية.'}
   finally{busy=false;$('bGo').disabled=false;$('prog').classList.remove('show')}
 };
-$('out').addEventListener('click',e=>{const b=e.target.closest('button[data-a=tick]');if(!b)return;const s=S.items.find(x=>x.id===b.closest('[data-id]').dataset.id);if(!s)return;s.done=!s.done;save();render()});
+$('out').addEventListener('click',async e=>{
+  if(e.target.closest('#bCopy')){
+    const ok=S.items.filter(x=>x.lat!=null),t=ok.map((x,i)=>`${i+1}. ${label(x)}, ${x.pc||''} ${x.city||''}${x.pcs?` [${x.pcs}]`:''}`.replace(/\s+/g,' ').trim()).join('\n');
+    try{await navigator.clipboard.writeText(t);$('copyMsg').textContent=`نسخت ${ok.length} عنوان بالترتيب الجديد. في «ترتيب الشفت» امسح القائمة القديمة أول، وبعدها الصق واضغط «أضف ورتّب».`}
+    catch(err){$('txt').value=t;$('txt').scrollIntoView();$('txt').select();$('copyMsg').textContent='ما قدرت أنسخ تلقائيًا. القائمة الحين في مربع «عناوين اليوم» فوق، اضغط مطول واختار «نسخ».'}
+    return}
+  const b=e.target.closest('button[data-a=tick]');if(!b)return;const s=S.items.find(x=>x.id===b.closest('[data-id]').dataset.id);if(!s)return;s.done=!s.done;save();render()});
 $('bClear').onclick=()=>$('dlg').classList.add('show');
 $('dNo').onclick=()=>$('dlg').classList.remove('show');
 $('dOk').onclick=()=>{S.items=[];save();render();$('dlg').classList.remove('show');window.scrollTo(0,0)};
