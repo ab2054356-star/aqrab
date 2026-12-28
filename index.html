@@ -81,6 +81,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
       <button class="sec" id="bPaste">📋 الصق</button>
       <button class="pri" id="bGo">رتّب من الأقرب</button>
     </div>
+    <label class="chk"><input type="checkbox" id="far">ابدأ من الأبعد، وخلّص قريب من المستودع</label>
     <label class="chk"><input type="checkbox" id="improve">حسّن المسار كامل (أقصر مسافة كلية، مو بس الأقرب كل مرة)</label>
     <div class="prog" id="prog"><div class="bar"><i id="pbar"></i></div><p class="note" id="ptxt"></p></div>
     <p class="err" id="err"></p>
@@ -100,7 +101,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 const K='aqrab_v1',GK='aqrab_geo_v1',DEF_START='Oude Apeldoornseweg 35B, 7333NR Apeldoorn';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S={start:DEF_START,items:[],improve:false,startPt:null};
+let S={start:DEF_START,items:[],improve:false,startPt:null,far:true};
 try{const s=JSON.parse(localStorage.getItem(K));if(s&&Array.isArray(s.items))S=Object.assign(S,s)}catch(e){}
 let G={};try{G=JSON.parse(localStorage.getItem(GK))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
@@ -181,7 +182,7 @@ function twoOpt(start,route){
   const r=[start,...route],N=r.length;let better=true,guard=0;
   while(better&&guard++<60){better=false;
     for(let i=1;i<N-1;i++)for(let k=i+1;k<N;k++){
-      const a=r[i-1],b=r[i],c=r[k],d=r[k+1];
+      const a=r[i-1],b=r[i],c=r[k],d=r[k+1]||start;
       const delta=dist(a,c)-dist(a,b)+(d?dist(b,d)-dist(c,d):0);
       if(delta<-1e-6){r.splice(i,k-i+1,...r.slice(i,k+1).reverse());better=true}
     }}
@@ -212,14 +213,17 @@ function render(){
       <button class="tick" data-a="tick" aria-label="خلصت">✓</button>
     </div>`;
   }).join('');
-  O.innerHTML=`<div class="panel"><h2>المسار كامل</h2><p class="hint">كل زر يفتح Google Maps بعشرة عناوين بالترتيب. الأول يبدأ من نقطة البداية. المسافة الكلية تقريبًا ${km.toFixed(1)} كم بخط مستقيم.</p><div class="chunks">${chunks}</div><button class="sec" id="bCopy" style="width:100%;margin-top:10px">📋 انسخ الترتيب لتطبيق «ترتيب الشفت»</button><p class="note" id="copyMsg"></p></div>
-  <div class="item"><span class="pin">🏠</span><div><b>${esc(S.start)}</b><div class="sub">نقطة البداية</div></div><span></span></div>${rows}`+
+  const last=ok[ok.length-1],back=last&&S.startPt?dist(last,S.startPt):0;km+=back;
+  const backRow=last?`<div class="item"><span class="pin">🏠</span><div><a class="adr" href="${esc(gmaps(S.start,full(last)))}" target="_blank" rel="noopener">${esc(S.start)}</a><div class="sub">الرجعة للمستودع · ${back<1?Math.round(back*1000)+' م':back.toFixed(1)+' كم'}</div></div><span></span></div>`:'';
+  O.innerHTML=`<div class="panel"><h2>المسار كامل</h2><p class="hint">كل زر يفتح Google Maps بعشرة عناوين بالترتيب. الأول يبدأ من نقطة البداية. المسافة الكلية مع الرجعة للمستودع تقريبًا ${km.toFixed(1)} كم بخط مستقيم.</p><div class="chunks">${chunks}</div><button class="sec" id="bCopy" style="width:100%;margin-top:10px">📋 انسخ الترتيب لتطبيق «ترتيب الشفت»</button><p class="note" id="copyMsg"></p></div>
+  <div class="item"><span class="pin">🏠</span><div><b>${esc(S.start)}</b><div class="sub">نقطة البداية</div></div><span></span></div>${rows}${backRow}`+
   (bad.length?`<div class="panel bad"><h2 class="err">ما لقيت مكان ${bad.length} عنوان</h2><p class="hint">تأكد من الرمز البريدي ورقم البيت. صحّحها في مربع «عناوين اليوم» فوق واضغط «رتّب من الأقرب» مرة ثانية.</p>${bad.map(s=>`<div class="sub" dir="ltr" style="text-align:right">${s.no!=null?esc(s.no)+'. ':''}${esc(full(s))}</div>`).join('')}</div>`:'');
 }
 
 /* ---------- الأزرار ---------- */
 $('start').value=S.start;
 $('start').onchange=()=>{S.start=$('start').value.trim()||DEF_START;$('start').value=S.start;S.startPt=null;save()};
+$('far').checked=S.far!==false;$('far').onchange=e=>{S.far=e.target.checked;save()};
 $('improve').checked=!!S.improve;$('improve').onchange=e=>{S.improve=e.target.checked;save()};
 $('bPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){$('txt').value=t;$('err').textContent=''}}catch(e){$('err').textContent='ما قدرت ألصق تلقائيًا. اضغط مطول في المربع واختار «لصق».'}};
 let busy=false;
@@ -241,7 +245,7 @@ $('bGo').onclick=async()=>{
     saveG();
     if(list.every(s=>s.lat==null)&&list.some(s=>s.netErr)){$('err').textContent='ما قدرت أتصل بالإنترنت. تأكد إن النت شغال وجرّب مرة ثانية.';return}
     const ok=list.filter(s=>s.lat!=null),bad=list.filter(s=>s.lat==null);
-    let route=nearest(sp,ok);if(S.improve)route=twoOpt(sp,route);
+    let route=nearest(sp,ok);if(S.improve)route=twoOpt(sp,route);if(S.far)route.reverse();
     S.items=route.concat(bad);save();render();
     $('out').scrollIntoView({behavior:'smooth'});
   }catch(e){$('err').textContent='صار خطأ أثناء الترتيب. جرّب مرة ثانية.'}
