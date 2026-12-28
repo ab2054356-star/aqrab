@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الأقرب فالأقرب</title>
+<meta name="theme-color" content="#10162b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الأقرب">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" href="icon-512.png">
+<style>
+:root{color-scheme:dark;--bg:#10162b;--card:#1a2240;--ink:#eef1fa;--mut:#9aa4c4;--line:#2a3458;--acc:#ff7a1a;--ok:#22b36b;--blue:#4d7bff;--bad:#ff5a5f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+button,a.btn,textarea,input{font:inherit}
+button,a.btn{border:0;border-radius:14px;min-height:48px;padding:0 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:inherit}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+header{background:#0b1022;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top);box-shadow:0 2px 10px #0006}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 0 10px}
+h1{font-size:24px;margin:0;line-height:1.1}
+.count{font-size:15px;color:#c9d1ee}.count b{color:var(--acc);font-size:22px}
+.bar{height:6px;background:#2a3458;border-radius:6px;overflow:hidden;margin-bottom:10px}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.panel h2{font-size:19px;margin:0 0 6px}
+.hint{color:var(--mut);font-size:15px;margin:0 0 10px}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+textarea,input[type=text]{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;font-size:16px;direction:ltr;text-align:left}
+textarea{min-height:170px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>*{flex:1 1 140px}
+.pri{background:var(--acc);color:#1a0d00;font-size:19px}
+.sec{background:var(--line);color:var(--ink)}
+.danger{background:transparent;color:var(--bad);border:2px solid var(--bad)}
+label.chk{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:16px;cursor:pointer}
+label.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.prog{display:none;margin-top:12px}.prog.show{display:block}
+.prog .bar{background:var(--line)}
+.start{display:flex;gap:10px;align-items:center}
+.pin{flex:none;width:42px;height:42px;border-radius:50%;background:var(--ok);display:grid;place-items:center;font-size:20px}
+.chunks{display:flex;gap:6px;flex-wrap:wrap}
+.chunks a{flex:1 1 140px;background:var(--acc);color:#1a0d00;font-size:15px;min-height:46px}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.item.next{border:2px solid var(--acc)}
+.num{width:40px;height:40px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:700}
+.item.next .num{background:var(--acc);color:#1a0d00}
+.item a.adr{color:#8fb0ff;font-size:19px;font-weight:700;text-decoration:underline;direction:ltr;text-align:right;display:block;line-height:1.3;overflow-wrap:anywhere}
+.sub{font-size:13px;color:var(--mut)}
+.tick{min-height:44px;width:48px;padding:0;background:var(--line);font-size:20px}
+.item.done{opacity:.5}.item.done a.adr{text-decoration:line-through;color:var(--mut)}
+.item.done .tick{background:var(--ok);color:#fff}
+.bad{border-color:var(--bad)}
+.err{color:var(--bad);font-size:15px}
+.dlg{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20;padding:14px}
+.dlg.show{display:flex}
+.box{background:var(--card);border-radius:20px;padding:18px;width:100%;max-width:560px}
+.box h3{margin:0 0 8px;font-size:20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1>الأقرب فالأقرب</h1><div class="count" id="count"></div></div>
+  <div class="bar"><i id="done"></i></div>
+</div></header>
+
+<main class="wrap">
+  <section class="panel">
+    <h2>نقطة البداية</h2>
+    <div class="start"><span class="pin">🏠</span><input type="text" id="start" aria-label="نقطة البداية"></div>
+    <p class="note" id="startMsg">الترتيب يبدأ من هنا كل يوم. تقدر تغيّره لو احتجت.</p>
+  </section>
+
+  <section class="panel">
+    <h2>عناوين اليوم</h2>
+    <p class="hint">الصق القائمة اللي نسختها من تطبيق «ترتيب الشفت»، أو العناوين من صفحة الـQR. كل عنوان في سطر، ولازم يكون فيه الرمز البريدي ورقم البيت.</p>
+    <textarea id="txt" placeholder="3. Rumbastraat 33, 7323RL Apeldoorn [1]&#10;18. Nijbroekseweg 32B, 7323RH Apeldoorn"></textarea>
+    <div class="row">
+      <button class="sec" id="bPaste">📋 الصق</button>
+      <button class="pri" id="bGo">رتّب من الأقرب</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="improve">حسّن المسار كامل (أقصر مسافة كلية، مو بس الأقرب كل مرة)</label>
+    <div class="prog" id="prog"><div class="bar"><i id="pbar"></i></div><p class="note" id="ptxt"></p></div>
+    <p class="err" id="err"></p>
+  </section>
+
+  <section id="out"></section>
+
+  <section class="panel">
+    <button class="danger" id="bClear" style="width:100%">شفت جديد: امسح القائمة</button>
+  </section>
+</main>
+
+<div class="dlg" id="dlg"><div class="box"><h3>تمسح القائمة؟</h3><p class="hint">نقطة البداية تبقى محفوظة.</p><div class="row"><button class="danger" id="dOk">امسح</button><button class="sec" id="dNo">إلغاء</button></div></div></div>
+
+<script>
+{
+const K='aqrab_v1',GK='aqrab_geo_v1',DEF_START='Oude Apeldoornseweg 35B, 7333NR Apeldoorn';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={start:DEF_START,items:[],improve:false,startPt:null};
+try{const s=JSON.parse(localStorage.getItem(K));if(s&&Array.isArray(s.items))S=Object.assign(S,s)}catch(e){}
+let G={};try{G=JSON.parse(localStorage.getItem(GK))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const saveG=()=>{try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}};
+
+/* ---------- قراءة الأسطر ---------- */
+const PC=/\b(\d{4})\s?([A-Za-z]{2})\b/;
+const ADR=/^\s*(.*?[A-Za-zÀ-ÿ].*?)\s+(\d{1,5})(\s?-?[A-Za-z]{1,2}|-\d{1,3})?(?=[\s,]|$)/;
+const cityFix=c=>String(c||'').replace(/\s+NL$/i,'').replace(/[^A-Za-zÀ-ÿ' -]/g,' ').replace(/\s+/g,' ').trim().toLowerCase().replace(/(^|[\s-])\S/g,x=>x.toUpperCase());
+let n=Date.now();const uid=()=>'a'+(n++).toString(36);
+function parseLine(line){
+  let no=null,pcs=null;
+  const m1=line.match(/^\s*(\d{1,3})\s*[.):-]?\s+(?=\D)/);if(m1){no=+m1[1];line=line.slice(m1[0].length)}
+  const m2=line.match(/\s*\[(\d{1,2})\]\s*$/);if(m2){pcs=+m2[1];line=line.slice(0,m2.index)}
+  line=line.replace(/(\d{1,2})[:.](\d{2})\s*[-–—]\s*(\d{1,2})[:.](\d{2})/,'');
+  const a=line.match(ADR);if(!a)return null;
+  const st=a[1].replace(/[,;]+$/,'').trim();if(!/[A-Za-zÀ-ÿ]{2}/.test(st))return null;
+  const s={id:uid(),no,pcs,street:st,num:+a[2],add:(a[3]||'').trim().replace(/^-(?=[A-Za-z])/,'').toUpperCase(),pc:'',city:'',done:false,lat:null,lon:null};
+  const rest=line.slice(a[0].length),p=rest.match(PC);
+  if(p){s.pc=p[1]+p[2].toUpperCase();s.city=cityFix(rest.slice(rest.indexOf(p[0])+p[0].length))}else s.city=cityFix(rest);
+  return s;
+}
+function parse(txt){
+  const out=[];let cur=null,pend=null;
+  for(let line of String(txt).replace(/\r\n?/g,'\n').split('\n')){
+    line=line.replace(/\u00a0/g,' ').trim();if(!line)continue;
+    if(/^\d{1,3}$/.test(line)){pend=+line;continue}
+    const s=parseLine(line);
+    if(s){if(s.no==null&&pend!=null)s.no=pend;pend=null;out.push(s);cur=s;continue}
+    if(!cur)continue;
+    const p=line.match(PC);
+    if(p&&!cur.pc){cur.pc=p[1]+p[2].toUpperCase();const c=cityFix(line.slice(line.indexOf(p[0])+p[0].length));if(c&&!cur.city)cur.city=c}
+    else if(!cur.city&&/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]+$/.test(line))cur.city=cityFix(line);
+  }
+  return out;
+}
+const label=s=>`${s.street} ${s.num}${s.add}`;
+const full=s=>`${label(s)}, ${s.pc?s.pc.slice(0,4)+' '+s.pc.slice(4)+' ':''}${s.city||''}`.replace(/,\s*$/,'').trim();
+
+/* ---------- مكان العنوان (PDOK) ---------- */
+const API='https://api.pdok.nl/bzk/locatieserver/search/v3_1/free';
+async function pdok(q){
+  const u=`${API}?q=${encodeURIComponent(q)}&fq=type:adres&rows=1&fl=centroide_ll,weergavenaam`;
+  const r=await fetch(u);if(!r.ok)throw new Error('http '+r.status);
+  const j=await r.json(),d=j&&j.response&&j.response.docs&&j.response.docs[0];
+  if(!d||!d.centroide_ll)return null;
+  const m=String(d.centroide_ll).match(/POINT\s*\(\s*([-\d.]+)\s+([-\d.]+)\s*\)/);
+  return m?{lon:+m[1],lat:+m[2],name:String(d.weergavenaam||'')}:null;
+}
+async function geo(s){
+  const qs=[];
+  if(s.pc)qs.push(`${s.pc} ${s.num}${s.add?' '+s.add:''}`);
+  qs.push(`${s.street} ${s.num}${s.add} ${s.city||''}`.trim());
+  for(const q of qs){
+    const k=q.toLowerCase();
+    if(G[k])return G[k];
+    const r=await pdok(q);
+    if(r){G[k]=r;return r}
+  }
+  return null;
+}
+async function geoText(t){
+  const k='start:'+t.toLowerCase();if(G[k])return G[k];
+  const p=parseLine(t);let r=p?await geo(p):null;
+  if(!r)r=await pdok(t);
+  if(r)G[k]=r;return r;
+}
+
+/* ---------- الترتيب ---------- */
+const rad=x=>x*Math.PI/180;
+function dist(a,b){const dLa=rad(b.lat-a.lat),dLo=rad(b.lon-a.lon),x=Math.sin(dLa/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLo/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+function nearest(start,pts){
+  const left=pts.slice(),out=[];let cur=start;
+  while(left.length){let bi=0,bd=Infinity;left.forEach((p,i)=>{const d=dist(cur,p);if(d<bd){bd=d;bi=i}});cur=left.splice(bi,1)[0];out.push(cur)}
+  return out;
+}
+function twoOpt(start,route){
+  const r=[start,...route],N=r.length;let better=true,guard=0;
+  while(better&&guard++<60){better=false;
+    for(let i=1;i<N-1;i++)for(let k=i+1;k<N;k++){
+      const a=r[i-1],b=r[i],c=r[k],d=r[k+1];
+      const delta=dist(a,c)-dist(a,b)+(d?dist(b,d)-dist(c,d):0);
+      if(delta<-1e-6){r.splice(i,k-i+1,...r.slice(i,k+1).reverse());better=true}
+    }}
+  return r.slice(1);
+}
+
+/* ---------- العرض ---------- */
+const gmaps=(dest,origin,way)=>`https://www.google.com/maps/dir/?api=1${origin?'&origin='+encodeURIComponent(origin):''}&destination=${encodeURIComponent(dest)}${way&&way.length?'&waypoints='+way.map(encodeURIComponent).join('%7C'):''}&travelmode=driving`;
+function render(){
+  const ok=S.items.filter(s=>s.lat!=null),bad=S.items.filter(s=>s.lat==null),fin=ok.filter(s=>s.done).length;
+  $('count').innerHTML=ok.length?`باقي <b>${ok.length-fin}</b> · خلصت ${fin}`:'';
+  $('done').style.width=ok.length?(fin/ok.length*100)+'%':'0';
+  const O=$('out');
+  if(!S.items.length){O.innerHTML='';return}
+  const next=ok.findIndex(s=>!s.done);
+  let chunks='';
+  for(let k=0;k<ok.length;k+=10){
+    const part=ok.slice(k,k+10).map(full),prev=k===0?S.start:full(ok[k-1]);
+    chunks+=`<a class="btn" href="${esc(gmaps(part[part.length-1],prev,part.slice(0,-1)))}" target="_blank" rel="noopener">🗺️ مسار ${k+1}–${k+part.length}</a>`;
+  }
+  let km=0;
+  const rows=ok.map((s,i)=>{
+    const prev=i===0?S.startPt:ok[i-1],d=prev&&prev.lat!=null?dist(prev,s):0;km+=d;
+    return `<div class="item${s.done?' done':''}${i===next?' next':''}" data-id="${s.id}">
+      <div class="num">${i+1}</div>
+      <div><a class="adr" href="${esc(gmaps(full(s)))}" target="_blank" rel="noopener">${esc(label(s))}</a>
+      <div class="sub"><span dir="ltr">${esc(s.pc?s.pc.slice(0,4)+' '+s.pc.slice(4):'')} ${esc(s.city)}</span>${s.no!=null?' · ستوب الورقة '+esc(s.no):''}${s.pcs>1?' · '+esc(s.pcs)+' طرود':''} · ${d<1?Math.round(d*1000)+' م':d.toFixed(1)+' كم'}</div></div>
+      <button class="tick" data-a="tick" aria-label="خلصت">✓</button>
+    </div>`;
+  }).join('');
+  O.innerHTML=`<div class="panel"><h2>المسار كامل</h2><p class="hint">كل زر يفتح Google Maps بعشرة عناوين بالترتيب. الأول يبدأ من نقطة البداية. المسافة الكلية تقريبًا ${km.toFixed(1)} كم بخط مستقيم.</p><div class="chunks">${chunks}</div></div>
+  <div class="item"><span class="pin">🏠</span><div><b>${esc(S.start)}</b><div class="sub">نقطة البداية</div></div><span></span></div>${rows}`+
+  (bad.length?`<div class="panel bad"><h2 class="err">ما لقيت مكان ${bad.length} عنوان</h2><p class="hint">تأكد من الرمز البريدي ورقم البيت. صحّحها في مربع «عناوين اليوم» فوق واضغط «رتّب من الأقرب» مرة ثانية.</p>${bad.map(s=>`<div class="sub" dir="ltr" style="text-align:right">${s.no!=null?esc(s.no)+'. ':''}${esc(full(s))}</div>`).join('')}</div>`:'');
+}
+
+/* ---------- الأزرار ---------- */
+$('start').value=S.start;
+$('start').onchange=()=>{S.start=$('start').value.trim()||DEF_START;$('start').value=S.start;S.startPt=null;save()};
+$('improve').checked=!!S.improve;$('improve').onchange=e=>{S.improve=e.target.checked;save()};
+$('bPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){$('txt').value=t;$('err').textContent=''}}catch(e){$('err').textContent='ما قدرت ألصق تلقائيًا. اضغط مطول في المربع واختار «لصق».'}};
+let busy=false;
+$('bGo').onclick=async()=>{
+  if(busy)return;$('err').textContent='';
+  let list=parse($('txt').value);
+  if(!list.length&&S.items.length)list=S.items.map(s=>Object.assign({},s,{done:false}));
+  if(!list.length){$('err').textContent='ما قدرت أقرا أي عنوان. تأكد إن كل سطر فيه اسم الشارع ورقم البيت.';return}
+  const seen=new Set();list=list.filter(s=>{const k=(s.no??'')+'|'+full(s).toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
+  busy=true;$('bGo').disabled=true;$('prog').classList.add('show');
+  const step=(i,t)=>{$('pbar').style.width=(i/t*100)+'%';$('ptxt').textContent=`أجيب مكان العناوين: ${i} من ${t}`};
+  try{
+    const sp=await geoText(S.start);
+    if(!sp){$('err').textContent='ما لقيت مكان نقطة البداية. تأكد من العنوان.';return}
+    S.startPt=sp;
+    let i=0;step(0,list.length);
+    const queue=list.slice(),work=async()=>{while(queue.length){const s=queue.shift();try{const r=await geo(s);if(r){s.lat=r.lat;s.lon=r.lon}}catch(e){s.netErr=true}step(++i,list.length)}};
+    await Promise.all([work(),work(),work(),work()]);
+    saveG();
+    if(list.every(s=>s.lat==null)&&list.some(s=>s.netErr)){$('err').textContent='ما قدرت أتصل بالإنترنت. تأكد إن النت شغال وجرّب مرة ثانية.';return}
+    const ok=list.filter(s=>s.lat!=null),bad=list.filter(s=>s.lat==null);
+    let route=nearest(sp,ok);if(S.improve)route=twoOpt(sp,route);
+    S.items=route.concat(bad);save();render();
+    $('out').scrollIntoView({behavior:'smooth'});
+  }catch(e){$('err').textContent='صار خطأ أثناء الترتيب. جرّب مرة ثانية.'}
+  finally{busy=false;$('bGo').disabled=false;$('prog').classList.remove('show')}
+};
+$('out').addEventListener('click',e=>{const b=e.target.closest('button[data-a=tick]');if(!b)return;const s=S.items.find(x=>x.id===b.closest('[data-id]').dataset.id);if(!s)return;s.done=!s.done;save();render()});
+$('bClear').onclick=()=>$('dlg').classList.add('show');
+$('dNo').onclick=()=>$('dlg').classList.remove('show');
+$('dOk').onclick=()=>{S.items=[];save();render();$('dlg').classList.remove('show');window.scrollTo(0,0)};
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

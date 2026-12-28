@@ -1,0 +1,12 @@
+{
+  "name": "الأقرب فالأقرب",
+  "short_name": "الأقرب",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#10162b",
+  "theme_color": "#10162b",
+  "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
+}
