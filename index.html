@@ -143,9 +143,15 @@ const full=s=>`${label(s)}, ${s.pc?s.pc.slice(0,4)+' '+s.pc.slice(4)+' ':''}${s.
 
 /* ---------- مكان العنوان (PDOK) ---------- */
 const API='https://api.pdok.nl/bzk/locatieserver/search/v3_1/free';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function pdok(q){
   const u=`${API}?q=${encodeURIComponent(q)}&fq=type:adres&rows=1&fl=centroide_ll,weergavenaam`;
-  const r=await fetch(u);if(!r.ok)throw new Error('http '+r.status);
+  let r,tries=0;
+  while(true){
+    try{r=await fetch(u);if(r.ok)break;if(r.status<429&&r.status!==408)throw new Error('http '+r.status)}catch(e){if(tries>=3)throw e}
+    if(++tries>3)throw new Error('http '+(r&&r.status));
+    await sleep(800*tries);
+  }
   const j=await r.json(),d=j&&j.response&&j.response.docs&&j.response.docs[0];
   if(!d||!d.centroide_ll)return null;
   const m=String(d.centroide_ll).match(/POINT\s*\(\s*([-\d.]+)\s+([-\d.]+)\s*\)/);
@@ -215,9 +221,9 @@ function render(){
   }).join('');
   const last=ok[ok.length-1],back=last&&S.startPt?dist(last,S.startPt):0;km+=back;
   const backRow=last?`<div class="item"><span class="pin">🏠</span><div><a class="adr" href="${esc(gmaps(S.start,full(last)))}" target="_blank" rel="noopener">${esc(S.start)}</a><div class="sub">الرجعة للمستودع · ${back<1?Math.round(back*1000)+' م':back.toFixed(1)+' كم'}</div></div><span></span></div>`:'';
-  O.innerHTML=`<div class="panel"><h2>المسار كامل</h2><p class="hint">كل زر يفتح Google Maps بعشرة عناوين بالترتيب. الأول يبدأ من نقطة البداية. المسافة الكلية مع الرجعة للمستودع تقريبًا ${km.toFixed(1)} كم بخط مستقيم.</p><div class="chunks">${chunks}</div><button class="sec" id="bCopy" style="width:100%;margin-top:10px">📋 انسخ الترتيب لتطبيق «ترتيب الشفت»</button><p class="note" id="copyMsg"></p></div>
+  O.innerHTML=`${bad.length?`<div class="panel bad"><b class="err">رتبت ${ok.length} من ${S.items.length} عنوان. ${bad.length} عنوان ما لقيت مكانه، تلقاهم تحت بالأحمر.</b></div>`:''}<div class="panel"><h2>المسار كامل</h2><p class="hint">كل زر يفتح Google Maps بعشرة عناوين بالترتيب. الأول يبدأ من نقطة البداية. المسافة الكلية مع الرجعة للمستودع تقريبًا ${km.toFixed(1)} كم بخط مستقيم.</p><div class="chunks">${chunks}</div><button class="sec" id="bCopy" style="width:100%;margin-top:10px">📋 انسخ الترتيب لتطبيق «ترتيب الشفت»</button><p class="note" id="copyMsg"></p></div>
   <div class="item"><span class="pin">🏠</span><div><b>${esc(S.start)}</b><div class="sub">نقطة البداية</div></div><span></span></div>${rows}${backRow}`+
-  (bad.length?`<div class="panel bad"><h2 class="err">ما لقيت مكان ${bad.length} عنوان</h2><p class="hint">تأكد من الرمز البريدي ورقم البيت. صحّحها في مربع «عناوين اليوم» فوق واضغط «رتّب من الأقرب» مرة ثانية.</p>${bad.map(s=>`<div class="sub" dir="ltr" style="text-align:right">${s.no!=null?esc(s.no)+'. ':''}${esc(full(s))}</div>`).join('')}</div>`:'');
+  (bad.length?`<div class="panel bad"><h2 class="err">ما لقيت مكان ${bad.length} عنوان</h2><p class="hint">تأكد من الرمز البريدي ورقم البيت. صحّحها في مربع «عناوين اليوم» فوق واضغط «رتّب من الأقرب» مرة ثانية.</p>${bad.map(s=>`<div class="sub" dir="ltr" style="text-align:right">${s.no!=null?esc(s.no)+'. ':''}${esc(full(s))}${s.netErr?' (مشكلة اتصال، جرّب مرة ثانية)':' (العنوان ما انلقى)'}</div>`).join('')}</div>`:'');
 }
 
 /* ---------- الأزرار ---------- */
@@ -240,8 +246,8 @@ $('bGo').onclick=async()=>{
     if(!sp){$('err').textContent='ما لقيت مكان نقطة البداية. تأكد من العنوان.';return}
     S.startPt=sp;
     let i=0;step(0,list.length);
-    const queue=list.slice(),work=async()=>{while(queue.length){const s=queue.shift();try{const r=await geo(s);if(r){s.lat=r.lat;s.lon=r.lon}}catch(e){s.netErr=true}step(++i,list.length)}};
-    await Promise.all([work(),work(),work(),work()]);
+    const queue=list.slice(),work=async()=>{while(queue.length){const s=queue.shift();s.netErr=false;try{const r=await geo(s);if(r){s.lat=r.lat;s.lon=r.lon}}catch(e){s.netErr=true}step(++i,list.length)}};
+    await Promise.all([work(),work()]);
     saveG();
     if(list.every(s=>s.lat==null)&&list.some(s=>s.netErr)){$('err').textContent='ما قدرت أتصل بالإنترنت. تأكد إن النت شغال وجرّب مرة ثانية.';return}
     const ok=list.filter(s=>s.lat!=null),bad=list.filter(s=>s.lat==null);
