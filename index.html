@@ -15,44 +15,88 @@
 :root{color-scheme:dark;--bg:#10162b;--card:#1a2240;--ink:#eef1fa;--mut:#9aa4c4;--line:#2a3458;--acc:#ff7a1a;--ok:#22b36b;--blue:#4d7bff;--bad:#ff5a5f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
-button,a.btn,textarea,input{font:inherit}
+button,a.btn,textarea,input,select{font:inherit}
 button,a.btn{border:0;border-radius:14px;min-height:48px;padding:0 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:inherit}
 button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:640px;margin:0 auto;padding:0 14px}
 header{background:#0b1022;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top);box-shadow:0 2px 10px #0006}
-.top{display:flex;align-items:center;justify-content:space-between;padding:12px 0 10px}
-h1{font-size:24px;margin:0;line-height:1.1}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 0 8px}
+h1{font-size:23px;margin:0;line-height:1.1}
 .count{font-size:15px;color:#c9d1ee}.count b{color:var(--acc);font-size:22px}
-.bar{height:6px;background:#2a3458;border-radius:6px;overflow:hidden;margin-bottom:10px}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.bar{height:6px;background:#2a3458;border-radius:6px;overflow:hidden;margin-bottom:8px}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding-bottom:10px}
+.tabs button{background:#232c50;color:#c9d1ee;min-height:44px;padding:0 4px;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--acc);color:#1a0d00}
+section.view{display:none;padding-top:12px}section.view.on{display:block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px}
 .panel h2{font-size:19px;margin:0 0 6px}
 .hint{color:var(--mut);font-size:15px;margin:0 0 10px}
 .note{font-size:13px;color:var(--mut);margin:8px 0 0}
 textarea,input[type=text]{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;font-size:16px;direction:ltr;text-align:left}
 textarea{min-height:170px}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>*{flex:1 1 140px}
 .pri{background:var(--acc);color:#1a0d00;font-size:19px}
 .sec{background:var(--line);color:var(--ink)}
 .danger{background:transparent;color:var(--bad);border:2px solid var(--bad)}
 label.chk{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:16px;cursor:pointer}
 label.chk input{width:20px;height:20px;accent-color:var(--acc)}
-.prog{display:none;margin-top:12px}.prog.show{display:block}
-.prog .bar{background:var(--line)}
-.start{display:flex;gap:10px;align-items:center}
+.prog{display:none;margin-top:12px}.prog.show{display:block}.prog .bar{background:var(--line)}
+.err{color:var(--bad);font-size:15px}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:26px 18px;text-align:center;color:var(--mut)}
 .pin{flex:none;width:42px;height:42px;border-radius:50%;background:var(--ok);display:grid;place-items:center;font-size:20px}
 .chunks{display:flex;gap:6px;flex-wrap:wrap}
 .chunks a{flex:1 1 140px;background:var(--acc);color:#1a0d00;font-size:15px;min-height:46px}
-.item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
-.item.next{border:2px solid var(--acc)}
-.num{width:40px;height:40px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:700}
-.item.next .num{background:var(--acc);color:#1a0d00}
-.item a.adr{color:#8fb0ff;font-size:19px;font-weight:700;text-decoration:underline;direction:ltr;text-align:right;display:block;line-height:1.3;overflow-wrap:anywhere}
+/* بطاقة ستوب */
+.g{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px}
+.g.next{border:2px solid var(--acc);box-shadow:0 6px 22px #ff7a1a33}
+.g.fin{opacity:.5}
+.gh{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.num{width:42px;height:42px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:700}
+.g.next .num{background:var(--acc);color:#1a0d00}
+.vb{width:42px;margin-top:6px;border-radius:10px;color:#fff;text-align:center;font-weight:700;font-size:19px;line-height:1.1;padding:3px 0}
+.vb small{display:block;font-size:10px;font-weight:600}
+.gt{font-size:20px;font-weight:700;line-height:1.25;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.bld{display:inline-block;background:#3b2a5c;color:#e2cfff;border-radius:8px;padding:1px 8px;font-size:14px;font-weight:700;margin-bottom:4px}
 .sub{font-size:13px;color:var(--mut)}
-.tick{min-height:44px;width:48px;padding:0;background:var(--line);font-size:20px}
-.item.done{opacity:.5}.item.done a.adr{text-decoration:line-through;color:var(--mut)}
-.item.done .tick{background:var(--ok);color:#fff}
-.bad{border-color:var(--bad)}
-.err{color:var(--bad);font-size:15px}
+.mem{margin-top:8px;border-top:1px solid var(--line)}
+.m{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.m:last-child{border:0}
+.m .ml{direction:ltr;text-align:right;font-size:17px;font-weight:600}
+.m.done .ml{text-decoration:line-through;color:var(--mut)}
+.tick{min-height:44px;width:48px;padding:0;background:var(--line);font-size:20px;flex:none}
+.m.done .tick{background:var(--ok);color:#fff}
+.acts{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px}
+.go{background:var(--blue);color:#fff;font-size:19px}
+.acts.one{grid-template-columns:2fr 1fr 52px}.tick.on{background:var(--ok);color:#fff}
+.door{background:transparent;border:1px solid var(--line);color:var(--mut);font-size:14px;min-height:48px;padding:0 8px}
+.door.saved{border-color:var(--ok);color:var(--ok)}
+.start{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:10px}
+.start a{color:#8fb0ff;font-weight:700;text-decoration:underline}
+/* الباص */
+.vsec{border:2px solid var(--c);border-radius:20px;padding:10px;margin-bottom:14px}
+.vhd{display:flex;gap:12px;align-items:center;padding:4px 4px 10px}
+.vl{width:52px;height:52px;flex:none;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center;font-size:30px;font-weight:700}
+.vrow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.vst{font-size:17px;font-weight:700;direction:ltr;text-align:right}
+.vcnt{text-align:center;font-size:12px;color:var(--mut);line-height:1.2;flex:none}.vcnt b{display:block;font-size:20px;color:var(--ink)}
+/* الخريطة */
+.mapw{position:relative;padding:10px 0 20px}
+#mapsvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.road{fill:none;stroke:var(--line);stroke-width:22;stroke-linecap:round;stroke-linejoin:round}
+.lane{fill:none;stroke:var(--bg);stroke-width:2;stroke-dasharray:8 10}
+.mn{position:relative;display:flex;flex-direction:column;margin:0 0 24px;width:76%}
+.mn.r{margin-inline-start:auto}
+.mhit{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:12px;background:var(--card);border:2px solid var(--c);border-radius:18px;padding:8px 12px 8px 8px;text-align:start;color:var(--ink);font-weight:400;min-height:62px}
+.mdot{flex:none;width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:19px;box-shadow:0 0 0 5px var(--bg)}
+.mtx{display:flex;flex-direction:column;min-width:0}.mtx b{font-size:16px;text-align:right;overflow-wrap:anywhere}.mtx small{font-size:12px;color:var(--mut)}.mtx em{color:var(--acc);font-style:normal;font-weight:700}
+.mn.cur .mhit{box-shadow:0 0 0 4px #ff7a1a66}
+.mn.done .mhit{opacity:.55;border-color:var(--line)}.mn.done .mdot{background:var(--ok)}
+.mdet{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:6px;padding:4px 10px}
+.mdet .m{font-size:15px}
+.mgo{min-height:44px;background:var(--blue);color:#fff;font-size:14px;padding:0 12px;flex:none}
+.toast{position:fixed;inset-inline:14px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:612px;margin:0 auto;background:#0b1022;border:1px solid var(--line);color:#fff;border-radius:14px;padding:12px 16px;display:none;z-index:9;box-shadow:0 8px 30px #000a}
+.toast.show{display:block}
 .dlg{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20;padding:14px}
 .dlg.show{display:flex}
 .box{background:var(--card);border-radius:20px;padding:18px;width:100%;max-width:560px}
@@ -64,48 +108,61 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 <header><div class="wrap">
   <div class="top"><h1>الأقرب فالأقرب</h1><div class="count" id="count"></div></div>
   <div class="bar"><i id="done"></i></div>
+  <div class="tabs" role="tablist">
+    <button id="t-route" role="tab" aria-selected="true">المسار</button>
+    <button id="t-map" role="tab" aria-selected="false">الخريطة</button>
+    <button id="t-van" role="tab" aria-selected="false">الباص</button>
+    <button id="t-input" role="tab" aria-selected="false">العناوين</button>
+  </div>
 </div></header>
 
 <main class="wrap">
-  <section class="panel">
-    <h2>نقطة البداية</h2>
-    <div class="start"><span class="pin">🏠</span><input type="text" id="start" aria-label="نقطة البداية"></div>
-    <p class="note" id="startMsg">الترتيب يبدأ من هنا كل يوم. تقدر تغيّره لو احتجت.</p>
-  </section>
-
-  <section class="panel">
+<section class="view on" id="v-route"></section>
+<section class="view" id="v-map"></section>
+<section class="view" id="v-van"></section>
+<section class="view" id="v-input">
+  <div class="panel">
     <h2>عناوين اليوم</h2>
-    <p class="hint">الصق القائمة اللي نسختها من تطبيق «ترتيب الشفت»، أو العناوين من صفحة الـQR. كل عنوان في سطر، ولازم يكون فيه الرمز البريدي ورقم البيت.</p>
+    <p class="hint">الصق العناوين اللي نسختها من «ترتيب الشفت»، أو من صفحة الـQR، أو من صورة الورقة (Live Text في الآيفون). كل عنوان في سطر، ولازم يكون فيه الرمز البريدي ورقم البيت.</p>
     <textarea id="txt" placeholder="3. Rumbastraat 33, 7323RL Apeldoorn [1]&#10;18. Nijbroekseweg 32B, 7323RH Apeldoorn"></textarea>
     <div class="row">
       <button class="sec" id="bPaste">📋 الصق</button>
-      <button class="pri" id="bGo">رتّب من الأقرب</button>
+      <button class="pri" id="bGo">رتّب</button>
     </div>
-    <label class="chk"><input type="checkbox" id="far">ابدأ من الأبعد، وخلّص قريب من المستودع</label>
-    <label class="chk"><input type="checkbox" id="improve">حسّن المسار كامل (أقصر مسافة كلية، مو بس الأقرب كل مرة)</label>
     <div class="prog" id="prog"><div class="bar"><i id="pbar"></i></div><p class="note" id="ptxt"></p></div>
     <p class="err" id="err"></p>
-  </section>
-
-  <section id="out"></section>
-
-  <section class="panel">
-    <button class="danger" id="bClear" style="width:100%">شفت جديد: امسح القائمة</button>
-  </section>
+  </div>
+  <div class="panel">
+    <h2>الإعدادات</h2>
+    <div class="optT"><b>نقطة البداية (المستودع)</b></div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><span class="pin">🏠</span><input type="text" id="start" aria-label="نقطة البداية"></div>
+    <label class="chk"><input type="checkbox" id="far">ابدأ من الأبعد، وخلّص قريب من المستودع</label>
+    <label class="chk"><input type="checkbox" id="improve">حسّن المسار كامل (أقصر دائرة مع الرجعة للمستودع)</label>
+    <label class="chk"><input type="checkbox" id="bag">اجمع العناوين اللي في نفس العمارة (من سجل المباني BAG)</label>
+    <p class="note">بعد ما تغيّر إعداد، اضغط «رتّب» مرة ثانية.</p>
+  </div>
+  <div class="panel">
+    <h2>شفت جديد</h2>
+    <p class="hint">يمسح عناوين اليوم. نقطة البداية وأماكن الأبواب المحفوظة تبقى.</p>
+    <button class="danger" id="bClear" style="width:100%">امسح القائمة</button>
+  </div>
+</section>
 </main>
 
-<div class="dlg" id="dlg"><div class="box"><h3>تمسح القائمة؟</h3><p class="hint">نقطة البداية تبقى محفوظة.</p><div class="row"><button class="danger" id="dOk">امسح</button><button class="sec" id="dNo">إلغاء</button></div></div></div>
+<div class="toast" id="toast"></div>
+<div class="dlg" id="dlg"><div class="box"><h3>تمسح القائمة؟</h3><p class="hint">نقطة البداية وأماكن الأبواب تبقى محفوظة.</p><div class="row"><button class="danger" id="dOk">امسح</button><button class="sec" id="dNo">إلغاء</button></div></div></div>
 
 <script>
 {
-const K='aqrab_v1',GK='aqrab_geo_v1',DEF_START='Oude Apeldoornseweg 35B, 7333NR Apeldoorn';
+const K='aqrab_v1',GK='aqrab_geo_v2',PK='aqrab_pand_v1',DK='aqrab_doors_v1',DEF_START='Oude Apeldoornseweg 35B, 7333NR Apeldoorn';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S={start:DEF_START,items:[],improve:false,startPt:null,far:true};
-try{const s=JSON.parse(localStorage.getItem(K));if(s&&Array.isArray(s.items))S=Object.assign(S,s)}catch(e){}
-let G={};try{G=JSON.parse(localStorage.getItem(GK))||{}}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-const saveG=()=>{try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let S=Object.assign({start:DEF_START,items:[],improve:false,startPt:null,far:true,bag:true,vanN:6,vanBy:'stops'},load(K,{}));
+if(!Array.isArray(S.items))S.items=[];
+let G=load(GK,{}),P=load(PK,{}),D=load(DK,{});
+const save=()=>store(K,S);
 
 /* ---------- قراءة الأسطر ---------- */
 const PC=/\b(\d{4})\s?([A-Za-z]{2})\b/;
@@ -119,7 +176,8 @@ function parseLine(line){
   line=line.replace(/(\d{1,2})[:.](\d{2})\s*[-–—]\s*(\d{1,2})[:.](\d{2})/,'');
   const a=line.match(ADR);if(!a)return null;
   const st=a[1].replace(/[,;]+$/,'').trim();if(!/[A-Za-zÀ-ÿ]{2}/.test(st))return null;
-  const s={id:uid(),no,pcs,street:st,num:+a[2],add:(a[3]||'').trim().replace(/^-(?=[A-Za-z])/,'').toUpperCase(),pc:'',city:'',done:false,lat:null,lon:null};
+  if(/^(stops?|qr|scan|stuks|na de|ritkaart|vanaf)\b/i.test(st))return null;
+  const s={id:uid(),no,pcs,street:st,num:+a[2],add:(a[3]||'').trim().replace(/^-(?=[A-Za-z])/,'').toUpperCase(),pc:'',city:'',done:false,lat:null,lon:null,vbo:null,pand:null};
   const rest=line.slice(a[0].length),p=rest.match(PC);
   if(p){s.pc=p[1]+p[2].toUpperCase();s.city=cityFix(rest.slice(rest.indexOf(p[0])+p[0].length))}else s.city=cityFix(rest);
   return s;
@@ -139,99 +197,176 @@ function parse(txt){
   return out;
 }
 const label=s=>`${s.street} ${s.num}${s.add}`;
-const full=s=>`${label(s)}, ${s.pc?s.pc.slice(0,4)+' '+s.pc.slice(4)+' ':''}${s.city||''}`.replace(/,\s*$/,'').trim();
+const pcTxt=s=>s.pc?s.pc.slice(0,4)+' '+s.pc.slice(4):'';
+const full=s=>`${label(s)}, ${pcTxt(s)} ${s.city||''}`.replace(/,\s*$/,'').replace(/\s+/g,' ').trim();
+const base=s=>`${s.street} ${s.num}, ${pcTxt(s)} ${s.city||''}`.replace(/,\s*$/,'').replace(/\s+/g,' ').trim();
 
-/* ---------- مكان العنوان (PDOK) ---------- */
-const API='https://api.pdok.nl/bzk/locatieserver/search/v3_1/free';
+/* ---------- الإنترنت (PDOK + BAG) ---------- */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function pdok(q){
-  const u=`${API}?q=${encodeURIComponent(q)}&fq=type:adres&rows=1&fl=centroide_ll,weergavenaam`;
-  let r,tries=0;
+async function getJSON(u){
+  let tries=0;
   while(true){
-    try{r=await fetch(u);if(r.ok)break;if(r.status<429&&r.status!==408)throw new Error('http '+r.status)}catch(e){if(tries>=3)throw e}
-    if(++tries>3)throw new Error('http '+(r&&r.status));
+    let r;
+    try{r=await fetch(u);if(r.ok)return await r.json();if(r.status===404)return null;if(r.status<429&&r.status!==408)throw new Error('http '+r.status)}
+    catch(e){if(tries>=3)throw e}
+    if(++tries>3)throw new Error('retry');
     await sleep(800*tries);
   }
-  const j=await r.json(),d=j&&j.response&&j.response.docs&&j.response.docs[0];
-  if(!d||!d.centroide_ll)return null;
+}
+const LS='https://api.pdok.nl/bzk/locatieserver/search/v3_1/free';
+async function pdok(q){
+  const j=await getJSON(`${LS}?q=${encodeURIComponent(q)}&fq=type:adres&rows=1&fl=centroide_ll,weergavenaam,adresseerbaarobject_id`);
+  const d=j&&j.response&&j.response.docs&&j.response.docs[0];if(!d||!d.centroide_ll)return null;
   const m=String(d.centroide_ll).match(/POINT\s*\(\s*([-\d.]+)\s+([-\d.]+)\s*\)/);
-  return m?{lon:+m[1],lat:+m[2],name:String(d.weergavenaam||'')}:null;
+  return m?{lon:+m[1],lat:+m[2],vbo:d.adresseerbaarobject_id||null}:null;
 }
 async function geo(s){
   const qs=[];
   if(s.pc)qs.push(`${s.pc} ${s.num}${s.add?' '+s.add:''}`);
   qs.push(`${s.street} ${s.num}${s.add} ${s.city||''}`.trim());
   for(const q of qs){
-    const k=q.toLowerCase();
-    if(G[k])return G[k];
-    const r=await pdok(q);
-    if(r){G[k]=r;return r}
+    const k=q.toLowerCase();if(G[k])return G[k];
+    const r=await pdok(q);if(r){G[k]=r;return r}
   }
   return null;
 }
 async function geoText(t){
   const k='start:'+t.toLowerCase();if(G[k])return G[k];
-  const p=parseLine(t);let r=p?await geo(p):null;
-  if(!r)r=await pdok(t);
+  const p=parseLine(t);let r=p?await geo(p):null;if(!r)r=await pdok(t);
   if(r)G[k]=r;return r;
+}
+async function pandOf(vbo){
+  if(!vbo)return null;if(P[vbo]!==undefined)return P[vbo];
+  const j=await getJSON(`https://api.pdok.nl/kadaster/bag/ogc/v2/collections/verblijfsobject/items?f=json&identificatie=${encodeURIComponent(vbo)}`);
+  const f=j&&j.features&&j.features[0],h=f&&f.properties&&f.properties['pand.href'];
+  const id=Array.isArray(h)&&h.length?String(h[0]).split('/').pop():null;
+  P[vbo]=id;return id;
 }
 
 /* ---------- الترتيب ---------- */
 const rad=x=>x*Math.PI/180;
 function dist(a,b){const dLa=rad(b.lat-a.lat),dLo=rad(b.lon-a.lon),x=Math.sin(dLa/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLo/2)**2;return 12742*Math.asin(Math.sqrt(x))}
-function nearest(start,pts){
-  const left=pts.slice(),out=[];let cur=start;
-  while(left.length){let bi=0,bd=Infinity;left.forEach((p,i)=>{const d=dist(cur,p);if(d<bd){bd=d;bi=i}});cur=left.splice(bi,1)[0];out.push(cur)}
-  return out;
-}
+function nearest(start,pts){const left=pts.slice(),out=[];let cur=start;while(left.length){let bi=0,bd=Infinity;left.forEach((p,i)=>{const d=dist(cur,p);if(d<bd){bd=d;bi=i}});cur=left.splice(bi,1)[0];out.push(cur)}return out}
 function twoOpt(start,route){
   const r=[start,...route],N=r.length;let better=true,guard=0;
   while(better&&guard++<60){better=false;
     for(let i=1;i<N-1;i++)for(let k=i+1;k<N;k++){
       const a=r[i-1],b=r[i],c=r[k],d=r[k+1]||start;
-      const delta=dist(a,c)-dist(a,b)+(d?dist(b,d)-dist(c,d):0);
-      if(delta<-1e-6){r.splice(i,k-i+1,...r.slice(i,k+1).reverse());better=true}
+      if(dist(a,c)+dist(b,d)-dist(a,b)-dist(c,d)<-1e-6){r.splice(i,k-i+1,...r.slice(i,k+1).reverse());better=true}
     }}
   return r.slice(1);
 }
+const gkey=s=>S.bag&&s.pand?'p:'+s.pand:'s:'+(s.street+'|'+s.num+'|'+(s.pc||s.city)).toLowerCase();
+function groups(){ // مجموعات متتالية من القائمة المرتبة
+  const gs=[];
+  for(const s of S.items){if(s.lat==null)continue;const k=gkey(s),l=gs[gs.length-1];if(l&&l.k===k)l.list.push(s);else gs.push({k,list:[s]})}
+  for(const g of gs){const d=D[g.k];g.door=d||null;g.lat=d?d.lat:g.list.reduce((t,s)=>t+s.lat,0)/g.list.length;g.lon=d?d.lon:g.list.reduce((t,s)=>t+s.lon,0)/g.list.length;g.done=g.list.every(s=>s.done)}
+  return gs;
+}
+const navTo=g=>g.door?`${g.door.lat.toFixed(6)},${g.door.lon.toFixed(6)}`:base(g.list[0]);
+const gmaps=(dest,origin,way)=>`https://www.google.com/maps/dir/?api=1${origin?'&origin='+encodeURIComponent(origin):''}&destination=${encodeURIComponent(dest)}${way&&way.length?'&waypoints='+way.map(encodeURIComponent).join('%7C'):''}&travelmode=driving`;
+const kmTxt=d=>d<1?Math.round(d*1000)+' م':d.toFixed(1)+' كم';
+const ranges=ns=>{ns=ns.filter(x=>x!=null).sort((a,b)=>a-b);const r=[];for(const x of ns){const l=r[r.length-1];if(l&&x===l[1]+1)l[1]=x;else r.push([x,x])}return r.map(([a,b])=>a===b?a:`${a}–${b}`).join('، ')};
+
+/* ---------- أقسام الباص ---------- */
+const COL=['#ff7a1a','#2e9bff','#22b36b','#b45cff','#ff4d6d','#d9a400','#14b8a6','#8b93b0'],LET='ABCDEFGH';
+function vanSecs(gs){
+  const W=g=>S.vanBy==='pcs'?g.list.reduce((t,s)=>t+(s.pcs||1),0):g.list.length;
+  // نجمع العمارات المتتالية في نفس الشارع، عشان الشارع ما ينقسم
+  const st=[];for(const g of gs){const k=g.list[0].street.toLowerCase(),l=st[st.length-1];if(l&&l.k===k)l.gs.push(g);else st.push({k,street:g.list[0].street,gs:[g]})}
+  st.forEach(x=>{x.w=x.gs.reduce((t,g)=>t+W(g),0)});
+  const N=Math.max(1,Math.min(S.vanN||6,st.length)),secs=[];let i=0,rem=st.reduce((t,x)=>t+x.w,0);
+  for(let si=0;si<N;si++){const left=N-si,tgt=rem/left,sec={st:[],w:0};
+    while(i<st.length){const w=st[i].w;if(si<N-1&&sec.st.length&&(st.length-i<=left-1||sec.w+w-tgt>tgt-sec.w))break;sec.st.push(st[i]);sec.w+=w;i++}
+    rem-=sec.w;secs.push(sec)}
+  const of={};secs.forEach((s,si)=>s.st.forEach(x=>x.gs.forEach(g=>{of[g.k+'#'+g.list[0].id]=si})));
+  return {secs,of};
+}
 
 /* ---------- العرض ---------- */
-const gmaps=(dest,origin,way)=>`https://www.google.com/maps/dir/?api=1${origin?'&origin='+encodeURIComponent(origin):''}&destination=${encodeURIComponent(dest)}${way&&way.length?'&waypoints='+way.map(encodeURIComponent).join('%7C'):''}&travelmode=driving`;
+let mapOpen=-1;
 function render(){
   const ok=S.items.filter(s=>s.lat!=null),bad=S.items.filter(s=>s.lat==null),fin=ok.filter(s=>s.done).length;
   $('count').innerHTML=ok.length?`باقي <b>${ok.length-fin}</b> · خلصت ${fin}`:'';
   $('done').style.width=ok.length?(fin/ok.length*100)+'%':'0';
-  const O=$('out');
-  if(!S.items.length){O.innerHTML='';return}
-  const next=ok.findIndex(s=>!s.done);
+  const gs=groups(),{secs,of}=vanSecs(gs),secI=g=>of[g.k+'#'+g.list[0].id]??0;
+  renderRoute(gs,ok,bad,secI);renderVan(gs,secs);renderMap(gs,secI);
+}
+function renderRoute(gs,ok,bad,secI){
+  const R=$('v-route');
+  if(!S.items.length){R.innerHTML=`<div class="empty"><div style="font-size:19px;font-weight:700;color:var(--ink)">ما فيه عناوين بعد</div>الصق عناوين الشفت في «العناوين» واضغط «رتّب».</div>`;return}
+  const next=gs.findIndex(g=>!g.done);
   let chunks='';
-  for(let k=0;k<ok.length;k+=10){
-    const part=ok.slice(k,k+10).map(full),prev=k===0?S.start:full(ok[k-1]);
-    chunks+=`<a class="btn" href="${esc(gmaps(part[part.length-1],prev,part.slice(0,-1)))}" target="_blank" rel="noopener">🗺️ مسار ${k+1}–${k+part.length}</a>`;
-  }
+  for(let k=0;k<gs.length;k+=10){const part=gs.slice(k,k+10).map(navTo),prev=k===0?S.start:navTo(gs[k-1]);chunks+=`<a class="btn" href="${esc(gmaps(part[part.length-1],prev,part.slice(0,-1)))}" target="_blank" rel="noopener">🗺️ مسار ${k+1}–${k+part.length}</a>`}
   let km=0;
-  const rows=ok.map((s,i)=>{
-    const prev=i===0?S.startPt:ok[i-1],d=prev&&prev.lat!=null?dist(prev,s):0;km+=d;
-    return `<div class="item${s.done?' done':''}${i===next?' next':''}" data-id="${s.id}">
-      <div class="num">${i+1}</div>
-      <div><a class="adr" href="${esc(gmaps(full(s)))}" target="_blank" rel="noopener">${esc(label(s))}</a>
-      <div class="sub"><span dir="ltr">${esc(s.pc?s.pc.slice(0,4)+' '+s.pc.slice(4):'')} ${esc(s.city)}</span>${s.no!=null?' · ستوب الورقة '+esc(s.no):''}${s.pcs>1?' · '+esc(s.pcs)+' طرود':''} · ${d<1?Math.round(d*1000)+' م':d.toFixed(1)+' كم'}</div></div>
-      <button class="tick" data-a="tick" aria-label="خلصت">✓</button>
+  const cards=gs.map((g,i)=>{
+    const prev=i===0?S.startPt:gs[i-1],d=prev&&prev.lat!=null?dist(prev,g):0;km+=d;
+    const si=secI(g),multi=g.list.length>1,s0=g.list[0],nos=g.list.map(s=>s.no).filter(x=>x!=null),pcs=g.list.reduce((t,s)=>t+(s.pcs||0),0);
+    const title=multi?(new Set(g.list.map(s=>s.street)).size===1?`${esc(s0.street)} ${esc([...new Set(g.list.map(s=>s.num))].join(', '))}`:esc(g.list.map(label).join(' · '))):esc(label(s0));
+    const mem=g.list.map(s=>`<div class="m${s.done?' done':''}" data-id="${s.id}"><span class="ml">${esc(label(s))}${s.no!=null?` <span class="sub">(ستوب ${esc(s.no)})</span>`:''}${s.pcs>1?` <span class="sub">· ${esc(s.pcs)} طرود</span>`:''}</span><button class="tick" data-a="tick" aria-label="خلصت">✓</button></div>`).join('');
+    return `<div class="g${g.done?' fin':''}${i===next?' next':''}" data-g="${esc(g.k)}"${multi?'':` data-id="${s0.id}"`}>
+      <div class="gh"><div><div class="num">${i+1}</div><div class="vb" style="background:${COL[si]}"><small>قسم</small>${LET[si]}</div></div>
+      <div>${multi?`<span class="bld">🏢 نفس العمارة · ${g.list.length} عناوين</span>`:''}<div class="gt">${title}</div>
+      <div class="sub"><span dir="ltr">${esc(pcTxt(s0))} ${esc(s0.city)}</span>${nos.length?' · ستوب الورقة '+esc(ranges(nos)):''}${pcs>g.list.length?' · '+pcs+' طرود':''} · ${kmTxt(d)}</div></div></div>
+      ${multi?`<div class="mem">${mem}</div>`:''}
+      <div class="acts${multi?'':' one'}"><a class="btn go" href="${esc(gmaps(navTo(g)))}" target="_blank" rel="noopener">${g.door?'روح للباب ←':'روح ←'}</a><button class="door${g.door?' saved':''}" data-a="door">${g.door?'✓ الباب محفوظ':'📍 احفظ مكان الباب'}</button>${multi?'':`<button class="tick${s0.done?' on':''}" data-a="tick" aria-label="خلصت">✓</button>`}</div>
     </div>`;
   }).join('');
-  const last=ok[ok.length-1],back=last&&S.startPt?dist(last,S.startPt):0;km+=back;
-  const backRow=last?`<div class="item"><span class="pin">🏠</span><div><a class="adr" href="${esc(gmaps(S.start,full(last)))}" target="_blank" rel="noopener">${esc(S.start)}</a><div class="sub">الرجعة للمستودع · ${back<1?Math.round(back*1000)+' م':back.toFixed(1)+' كم'}</div></div><span></span></div>`:'';
-  O.innerHTML=`${bad.length?`<div class="panel bad"><b class="err">رتبت ${ok.length} من ${S.items.length} عنوان. ${bad.length} عنوان ما لقيت مكانه، تلقاهم تحت بالأحمر.</b></div>`:''}<div class="panel"><h2>المسار كامل</h2><p class="hint">كل زر يفتح Google Maps بعشرة عناوين بالترتيب. الأول يبدأ من نقطة البداية. المسافة الكلية مع الرجعة للمستودع تقريبًا ${km.toFixed(1)} كم بخط مستقيم.</p><div class="chunks">${chunks}</div><button class="sec" id="bCopy" style="width:100%;margin-top:10px">📋 انسخ الترتيب لتطبيق «ترتيب الشفت»</button><p class="note" id="copyMsg"></p></div>
-  <div class="item"><span class="pin">🏠</span><div><b>${esc(S.start)}</b><div class="sub">نقطة البداية</div></div><span></span></div>${rows}${backRow}`+
-  (bad.length?`<div class="panel bad"><h2 class="err">ما لقيت مكان ${bad.length} عنوان</h2><p class="hint">تأكد من الرمز البريدي ورقم البيت. صحّحها في مربع «عناوين اليوم» فوق واضغط «رتّب من الأقرب» مرة ثانية.</p>${bad.map(s=>`<div class="sub" dir="ltr" style="text-align:right">${s.no!=null?esc(s.no)+'. ':''}${esc(full(s))}${s.netErr?' (مشكلة اتصال، جرّب مرة ثانية)':' (العنوان ما انلقى)'}</div>`).join('')}</div>`:'');
+  const last=gs[gs.length-1],back=last&&S.startPt?dist(last,S.startPt):0;km+=back;
+  R.innerHTML=(bad.length?`<div class="panel" style="border-color:var(--bad)"><b class="err">رتبت ${ok.length} من ${S.items.length} عنوان. ${bad.length} عنوان ما لقيت مكانه، تلقاهم تحت بالأحمر.</b></div>`:'')+
+  `<div class="panel"><h2>المسار كامل · ${gs.length} ستوب</h2><p class="hint">كل زر يفتح Google Maps بعشرة ستوبات. العمارة تنحسب ستوب واحد. المسافة مع الرجعة للمستودع تقريبًا ${km.toFixed(1)} كم بخط مستقيم.</p><div class="chunks">${chunks}</div></div>
+  <div class="start"><span class="pin">🏠</span><div><b>${esc(S.start)}</b><div class="sub">نقطة البداية</div></div></div>${cards}`+
+  (last?`<div class="start"><span class="pin">🏠</span><div><a href="${esc(gmaps(S.start,navTo(last)))}" target="_blank" rel="noopener">${esc(S.start)}</a><div class="sub">الرجعة للمستودع · ${kmTxt(back)}</div></div></div>`:'')+
+  (bad.length?`<div class="panel" style="border-color:var(--bad)"><h2 class="err">ما لقيت مكان ${bad.length} عنوان</h2><p class="hint">تأكد من الرمز البريدي ورقم البيت. صحّحها في «العناوين» واضغط «رتّب» مرة ثانية.</p>${bad.map(s=>`<div class="sub" dir="ltr" style="text-align:right">${s.no!=null?esc(s.no)+'. ':''}${esc(full(s))}${s.netErr?' (مشكلة اتصال)':' (ما انلقى)'}</div>`).join('')}</div>`:'');
+}
+function renderVan(gs,secs){
+  const V=$('v-van');
+  if(!gs.length){V.innerHTML=`<div class="empty">رتّب العناوين أول، وبعدها تطلع هنا أقسام الباص.</div>`;return}
+  const anyP=gs.some(g=>g.list.some(s=>s.pcs)),pc=l=>l.reduce((t,s)=>t+(s.pcs||1),0);
+  V.innerHTML=`<div class="panel" style="padding:12px 14px"><div class="row" style="margin:0;align-items:center;justify-content:space-between"><b style="flex:0 1 auto">عدد أقسام الباص</b><select id="vanN" style="flex:0 1 140px">${[2,3,4,5,6,7,8].map(n=>`<option value="${n}"${n===(S.vanN||6)?' selected':''}>${n} (A–${LET[n-1]})</option>`).join('')}</select></div>
+  <label class="chk"><input type="radio" name="vanBy" value="stops"${S.vanBy!=='pcs'?' checked':''}>قسّم على عدد الستوبات</label><label class="chk"><input type="radio" name="vanBy" value="pcs"${S.vanBy==='pcs'?' checked':''}>قسّم على عدد الطرود</label>
+  <p class="note">القسم A أول اللي توصله. الأقسام بنفس ترتيب المسار، والشارع الواحد ما ينقسم بين قسمين.</p></div>`+
+  secs.map((sec,si)=>{const ls=sec.st.flatMap(x=>x.gs.flatMap(g=>g.list));
+    return `<div class="vsec" style="--c:${COL[si]}"><div class="vhd"><span class="vl">${LET[si]}</span><div><b style="font-size:20px">قسم ${LET[si]}</b><div class="sub">${sec.st.length} شارع · ${ls.length} عنوان${anyP?` · ${pc(ls)} طرد`:''}</div></div></div>`+
+    sec.st.map(x=>{const l=x.gs.flatMap(g=>g.list),b=x.gs.filter(g=>g.list.length>1).length;return `<div class="vrow"><div><div class="vst">${esc(x.street)}</div><div class="sub" dir="ltr" style="text-align:right">${esc(l.map(s=>s.num+s.add).join(', '))}${b?` · 🏢`:''}</div></div><div class="vcnt"><b>${l.length}</b>عنوان${anyP?`<br>${pc(l)} طرد`:''}</div></div>`}).join('')+`</div>`}).join('');
+}
+function renderMap(gs,secI){
+  const M=$('v-map');
+  if(!gs.length){M.innerHTML=`<div class="empty">رتّب العناوين أول، وبعدها يطلع طريقك هنا.</div>`;return}
+  const st=[];for(const g of gs){const k=g.list[0].street.toLowerCase(),l=st[st.length-1];if(l&&l.k===k)l.gs.push(g);else st.push({k,street:g.list[0].street,gs:[g]})}
+  const cur=st.findIndex(x=>x.gs.some(g=>!g.done));
+  M.innerHTML=`<p class="hint" style="margin:0 4px 6px">طريقك شارع بعد شارع (${st.length} شارع). اللون والحرف هو قسم الباص. اضغط على شارع تشوف عناوينه.</p><div class="mapw" id="mapw"><svg id="mapsvg" aria-hidden="true"></svg>`+st.map((x,i)=>{
+    const si=secI(x.gs[0]),done=x.gs.every(g=>g.done),l=x.gs.flatMap(g=>g.list);
+    const det=i===mapOpen?`<div class="mdet">${x.gs.map(g=>`<div class="m${g.done?' done':''}"><span class="ml">${esc(g.list.map(s=>s.num+s.add).join(', '))}${g.list.length>1?' 🏢':''}</span>${g.done?'<span>✓</span>':`<a class="btn mgo" href="${esc(gmaps(navTo(g)))}" target="_blank" rel="noopener">روح ←</a>`}</div>`).join('')}</div>`:'';
+    return `<div class="mn ${i%2?'r':'l'}${done?' done':i===cur?' cur':''}" style="--c:${COL[si]}"><button class="mhit" data-s="${i}"><span class="mdot">${done?'✓':LET[si]}</span><span class="mtx"><b dir="ltr">${esc(x.street)}</b><small>${l.length} عنوان${i===cur?' · <em>أنت هنا</em>':''}</small></span></button>${det}</div>`;
+  }).join('')+`</div>`;
+  if(M.classList.contains('on'))drawMap();
+}
+function drawMap(){
+  const w=$('mapw'),svg=$('mapsvg');if(!w||!svg)return;
+  const r0=w.getBoundingClientRect(),H=w.scrollHeight;
+  svg.setAttribute('width',r0.width);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${r0.width} ${H}`);
+  const pts=[...w.querySelectorAll('.mdot')].map(d=>{const r=d.getBoundingClientRect();return[r.left-r0.left+r.width/2,r.top-r0.top+r.height/2]});
+  if(pts.length<2){svg.innerHTML='';return}
+  let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[x,y]=pts[i],m=(y-b)/2;d+=` C${a} ${b+m} ${x} ${y-m} ${x} ${y}`}
+  svg.innerHTML=`<path d="${d}" class="road"/><path d="${d}" class="lane"/>`;
 }
 
-/* ---------- الأزرار ---------- */
+/* ---------- التبويبات والأزرار ---------- */
+function tab(t){
+  for(const v of ['route','map','van','input']){$('v-'+v).classList.toggle('on',v===t);$('t-'+v).setAttribute('aria-selected',v===t)}
+  window.scrollTo(0,0);
+  if(t==='map'){drawMap();const c=document.querySelector('.mn.cur');if(c)c.scrollIntoView({block:'center'})}
+}
+for(const v of ['route','map','van','input'])$('t-'+v).onclick=()=>tab(v);
+new ResizeObserver(()=>{if($('v-map').classList.contains('on'))drawMap()}).observe($('v-map'));
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),4000)};
+
 $('start').value=S.start;
 $('start').onchange=()=>{S.start=$('start').value.trim()||DEF_START;$('start').value=S.start;S.startPt=null;save()};
-$('far').checked=S.far!==false;$('far').onchange=e=>{S.far=e.target.checked;save()};
-$('improve').checked=!!S.improve;$('improve').onchange=e=>{S.improve=e.target.checked;save()};
+for(const k of ['far','improve','bag']){$(k).checked=!!S[k];$(k).onchange=e=>{S[k]=e.target.checked;save()}}
 $('bPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){$('txt').value=t;$('err').textContent=''}}catch(e){$('err').textContent='ما قدرت ألصق تلقائيًا. اضغط مطول في المربع واختار «لصق».'}};
+
 let busy=false;
 $('bGo').onclick=async()=>{
   if(busy)return;$('err').textContent='';
@@ -240,34 +375,52 @@ $('bGo').onclick=async()=>{
   if(!list.length){$('err').textContent='ما قدرت أقرا أي عنوان. تأكد إن كل سطر فيه اسم الشارع ورقم البيت.';return}
   const seen=new Set();list=list.filter(s=>{const k=(s.no??'')+'|'+full(s).toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
   busy=true;$('bGo').disabled=true;$('prog').classList.add('show');
-  const step=(i,t)=>{$('pbar').style.width=(i/t*100)+'%';$('ptxt').textContent=`أجيب مكان العناوين: ${i} من ${t}`};
+  const step=(i,t,w)=>{$('pbar').style.width=(i/t*100)+'%';$('ptxt').textContent=`${w}: ${i} من ${t}`};
   try{
     const sp=await geoText(S.start);
     if(!sp){$('err').textContent='ما لقيت مكان نقطة البداية. تأكد من العنوان.';return}
-    S.startPt=sp;
-    let i=0;step(0,list.length);
-    const queue=list.slice(),work=async()=>{while(queue.length){const s=queue.shift();s.netErr=false;try{const r=await geo(s);if(r){s.lat=r.lat;s.lon=r.lon}}catch(e){s.netErr=true}step(++i,list.length)}};
-    await Promise.all([work(),work()]);
-    saveG();
+    S.startPt={lat:sp.lat,lon:sp.lon};
+    const run=async(fn,w)=>{let i=0;const q=list.slice();step(0,list.length,w);const work=async()=>{while(q.length){const s=q.shift();await fn(s);step(++i,list.length,w)}};await Promise.all([work(),work()])};
+    await run(async s=>{s.netErr=false;try{const r=await geo(s);if(r){s.lat=r.lat;s.lon=r.lon;s.vbo=r.vbo||null}}catch(e){s.netErr=true}},'أجيب مكان العناوين');
+    store(GK,G);
     if(list.every(s=>s.lat==null)&&list.some(s=>s.netErr)){$('err').textContent='ما قدرت أتصل بالإنترنت. تأكد إن النت شغال وجرّب مرة ثانية.';return}
+    if(S.bag)await run(async s=>{if(s.lat==null)return;try{s.pand=await pandOf(s.vbo)}catch(e){s.pand=null}},'أشيك على العمارات');
+    store(PK,P);
     const ok=list.filter(s=>s.lat!=null),bad=list.filter(s=>s.lat==null);
-    let route=nearest(sp,ok);if(S.improve)route=twoOpt(sp,route);if(S.far)route.reverse();
-    S.items=route.concat(bad);save();render();
-    $('out').scrollIntoView({behavior:'smooth'});
+    const gm=new Map();for(const x of ok){const k=gkey(x);if(!gm.has(k))gm.set(k,{k,list:[]});gm.get(k).list.push(x)}
+    const gs=[...gm.values()];
+    for(const g of gs){const d=D[g.k];g.lat=d?d.lat:g.list.reduce((t,x)=>t+x.lat,0)/g.list.length;g.lon=d?d.lon:g.list.reduce((t,x)=>t+x.lon,0)/g.list.length}
+    gs.forEach(g=>g.list.sort((a,b)=>a.street.localeCompare(b.street)||a.num-b.num||a.add.localeCompare(b.add)));
+    let route=nearest(S.startPt,gs);if(S.improve)route=twoOpt(S.startPt,route);if(S.far)route.reverse();
+    S.items=route.flatMap(g=>g.list).concat(bad);save();render();tab('route');
+    const nb=groups().filter(g=>g.list.length>1).length;
+    toast(`رتبت ${ok.length} عنوان في ${route.length} ستوب`+(nb?`، منها ${nb} عمارة فيها أكثر من عنوان`:''));
   }catch(e){$('err').textContent='صار خطأ أثناء الترتيب. جرّب مرة ثانية.'}
   finally{busy=false;$('bGo').disabled=false;$('prog').classList.remove('show')}
 };
-$('out').addEventListener('click',async e=>{
-  if(e.target.closest('#bCopy')){
-    const ok=S.items.filter(x=>x.lat!=null),t=ok.map((x,i)=>`${i+1}. ${label(x)}, ${x.pc||''} ${x.city||''}${x.pcs?` [${x.pcs}]`:''}`.replace(/\s+/g,' ').trim()).join('\n');
-    try{await navigator.clipboard.writeText(t);$('copyMsg').textContent=`نسخت ${ok.length} عنوان بالترتيب الجديد. في «ترتيب الشفت» امسح القائمة القديمة أول، وبعدها الصق واضغط «أضف ورتّب».`}
-    catch(err){$('txt').value=t;$('txt').scrollIntoView();$('txt').select();$('copyMsg').textContent='ما قدرت أنسخ تلقائيًا. القائمة الحين في مربع «عناوين اليوم» فوق، اضغط مطول واختار «نسخ».'}
-    return}
-  const b=e.target.closest('button[data-a=tick]');if(!b)return;const s=S.items.find(x=>x.id===b.closest('[data-id]').dataset.id);if(!s)return;s.done=!s.done;save();render()});
+
+$('v-route').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  if(b.dataset.a==='tick'){const s=S.items.find(x=>x.id===b.closest('[data-id]').dataset.id);if(s){s.done=!s.done;save();render()}return}
+  if(b.dataset.a==='door'){
+    const k=b.closest('[data-g]').dataset.g;
+    if(!navigator.geolocation){toast('الجوال ما يدعم تحديد المكان.');return}
+    b.disabled=true;b.textContent='أحدد مكانك...';
+    navigator.geolocation.getCurrentPosition(p=>{
+      D[k]={lat:p.coords.latitude,lon:p.coords.longitude,at:Date.now()};store(DK,D);render();
+      toast(`حفظت مكان الباب (الدقة تقريبًا ${Math.round(p.coords.accuracy)} م). كل مرة تجيك هذي العمارة، يوديك هنا.`);
+    },err=>{b.disabled=false;render();toast(err.code===1?'لازم تسمح للتطبيق يعرف مكانك من إعدادات الجوال.':'ما قدرت أحدد مكانك. جرّب مرة ثانية برا المبنى.')},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  }
+});
+$('v-map').addEventListener('click',e=>{const b=e.target.closest('.mhit');if(!b)return;const i=+b.dataset.s;mapOpen=mapOpen===i?-1:i;render()});
+$('v-van').addEventListener('change',e=>{const t=e.target;if(t.id==='vanN'){S.vanN=+t.value;save();render()}else if(t.name==='vanBy'){S.vanBy=t.value;save();render()}});
 $('bClear').onclick=()=>$('dlg').classList.add('show');
 $('dNo').onclick=()=>$('dlg').classList.remove('show');
-$('dOk').onclick=()=>{S.items=[];save();render();$('dlg').classList.remove('show');window.scrollTo(0,0)};
+$('dOk').onclick=()=>{S.items=[];save();$('txt').value='';render();$('dlg').classList.remove('show');tab('input')};
+
 render();
+if(!S.items.length)tab('input');
+if(location.hash==='#paste'){tab('input');$('txt').focus()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
