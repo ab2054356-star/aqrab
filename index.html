@@ -302,7 +302,7 @@ function renderRoute(gs,ok,bad,secI){
   const cards=gs.map((g,i)=>{
     const prev=i===0?S.startPt:gs[i-1],d=prev&&prev.lat!=null?dist(prev,g):0;km+=d;
     const si=secI(g),multi=g.list.length>1,s0=g.list[0],nos=g.list.map(s=>s.no).filter(x=>x!=null),pcs=g.list.reduce((t,s)=>t+(s.pcs||0),0);
-    const title=multi?(new Set(g.list.map(s=>s.street)).size===1?`${esc(s0.street)} ${esc([...new Set(g.list.map(s=>s.num))].join(', '))}`:esc(g.list.map(label).join(' · '))):esc(label(s0));
+    const title=multi?(new Set(g.list.map(s=>s.street)).size===1?`${esc(s0.street)} ${esc([...new Set(g.list.map(s=>s.num+s.add))].join(', '))}`:esc(g.list.map(label).join(' · '))):esc(label(s0));
     const mem=g.list.map(s=>`<div class="m${s.done?' done':''}" data-id="${s.id}"><span class="ml">${esc(label(s))}${s.no!=null?` <span class="sub">(ستوب ${esc(s.no)})</span>`:''}${s.pcs>1?` <span class="sub">· ${esc(s.pcs)} طرود</span>`:''}</span><button class="tick" data-a="tick" aria-label="خلصت">✓</button></div>`).join('');
     return `<div class="g${g.done?' fin':''}${i===next?' next':''}" data-g="${esc(g.k)}"${multi?'':` data-id="${s0.id}"`}>
       <div class="gh"><div><div class="num">${i+1}</div><div class="vb" style="background:${COL[si]}"><small>قسم</small>${LET[si]}</div></div>
