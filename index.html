@@ -145,8 +145,10 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
     <h2>الإعدادات</h2>
     <div class="optT"><b>نقطة البداية (المستودع)</b></div>
     <div style="display:flex;gap:10px;align-items:center;margin-top:6px"><span class="pin">🏠</span><input type="text" id="start" aria-label="نقطة البداية"></div>
-    <label class="chk"><input type="checkbox" id="far">ابدأ من الأبعد، وخلّص قريب من المستودع</label>
-    <label class="chk"><input type="checkbox" id="improve">حسّن المسار كامل (أقصر دائرة مع الرجعة للمستودع)</label>
+    <div style="margin-top:12px"><b>طريقة الترتيب</b></div>
+    <label class="chk"><input type="radio" name="order" value="sheet">نفس ترتيب ورقة PostNL (أرقام الستوب)</label>
+    <label class="chk"><input type="radio" name="order" value="near">الأقرب فالأقرب بالشوارع (كل شارع يخلص كامل قبل اللي بعده)</label>
+    <label class="chk"><input type="checkbox" id="far">مع «الأقرب فالأقرب»: ابدأ من الأبعد، وخلّص قريب من المستودع</label>
     <label class="chk"><input type="checkbox" id="bag">اجمع العناوين اللي في نفس العمارة (من سجل المباني BAG)</label>
     <p class="note">بعد ما تغيّر إعداد، اضغط «رتّب» مرة ثانية.</p>
   </div>
@@ -169,7 +171,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let S=Object.assign({start:DEF_START,items:[],improve:false,startPt:null,far:true,bag:true,vanN:6,vanBy:'stops'},load(K,{}));
+let S=Object.assign({start:DEF_START,items:[],improve:false,startPt:null,far:true,bag:true,vanN:6,vanBy:'stops',order:'sheet'},load(K,{}));
 if(!Array.isArray(S.items))S.items=[];
 let G=load(GK,{}),P=load(PK,{}),D=load(DK,{});
 const save=()=>store(K,S);
@@ -266,6 +268,18 @@ function twoOpt(start,route){
     }}
   return r.slice(1);
 }
+function nearStreets(start,gs){
+  const sm=new Map();
+  for(const g of gs){const k=(g.list[0].street+'|'+(g.list[0].city||'')).toLowerCase();if(!sm.has(k))sm.set(k,[]);sm.get(k).push(g)}
+  const left=[...sm.values()],out=[];let cur=start;
+  while(left.length){
+    let bi=0,bd=Infinity;left.forEach((st,i)=>{const d=Math.min(...st.map(g=>dist(cur,g)));if(d<bd){bd=d;bi=i}});
+    const st=left.splice(bi,1)[0],byNum=st.slice().sort((a,b)=>a.list[0].num-b.list[0].num);
+    const seq=dist(cur,byNum[0])<=dist(cur,byNum[byNum.length-1])?byNum:byNum.reverse();
+    out.push(...seq);cur=seq[seq.length-1];
+  }
+  return out;
+}
 const gkey=s=>S.bag&&s.pand?'p:'+s.pand:'s:'+(s.street+'|'+s.num+'|'+(s.pc||s.city)).toLowerCase();
 function groups(){ // مجموعات متتالية من القائمة المرتبة
   const gs=[];
@@ -285,10 +299,13 @@ function vanSecs(gs){
   // نجمع العمارات المتتالية في نفس الشارع، عشان الشارع ما ينقسم
   const st=[];for(const g of gs){const k=g.list[0].street.toLowerCase(),l=st[st.length-1];if(l&&l.k===k)l.gs.push(g);else st.push({k,street:g.list[0].street,gs:[g]})}
   st.forEach(x=>{x.w=x.gs.reduce((t,g)=>t+W(g),0)});
-  const N=Math.max(1,Math.min(S.vanN||6,st.length)),secs=[];let i=0,rem=st.reduce((t,x)=>t+x.w,0);
-  for(let si=0;si<N;si++){const left=N-si,tgt=rem/left,sec={st:[],w:0};
-    while(i<st.length){const w=st[i].w;if(si<N-1&&sec.st.length&&(st.length-i<=left-1||sec.w+w-tgt>tgt-sec.w))break;sec.st.push(st[i]);sec.w+=w;i++}
-    rem-=sec.w;secs.push(sec)}
+  const n=st.length,N=Math.max(1,Math.min(S.vanN||6,n)),pre=[0];st.forEach(x=>pre.push(pre[pre.length-1]+x.w));
+  const INF=1e12,dp=Array.from({length:N+1},()=>Array(n+1).fill(INF)),cut=Array.from({length:N+1},()=>Array(n+1).fill(0));dp[0][0]=0;
+  for(let j=1;j<=N;j++)for(let i=j;i<=n;i++)for(let p=j-1;p<i;p++){
+    const seg=pre[i]-pre[p],v=dp[j-1][p]+(seg-pre[n]/N)**2;
+    if(v<dp[j][i]){dp[j][i]=v;cut[j][i]=p}
+  }
+  const secs=[];let e=n;for(let j=N;j>0;j--){const p=cut[j][e];secs.unshift({st:st.slice(p,e),w:pre[e]-pre[p]});e=p}
   const of={};secs.forEach((s,si)=>s.st.forEach(x=>x.gs.forEach(g=>{of[g.k+'#'+g.list[0].id]=si})));
   return {secs,of};
 }
@@ -374,7 +391,8 @@ let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show'
 
 $('start').value=S.start;
 $('start').onchange=()=>{S.start=$('start').value.trim()||DEF_START;$('start').value=S.start;S.startPt=null;save()};
-for(const k of ['far','improve','bag']){$(k).checked=!!S[k];$(k).onchange=e=>{S[k]=e.target.checked;save()}}
+document.querySelectorAll('input[name=order]').forEach(r=>{r.checked=r.value===(S.order||'sheet');r.onchange=()=>{S.order=r.value;save()}});
+for(const k of ['far','bag']){$(k).checked=!!S[k];$(k).onchange=e=>{S[k]=e.target.checked;save()}}
 $('bPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){$('txt').value=t;$('err').textContent=''}}catch(e){$('err').textContent='ما قدرت ألصق تلقائيًا. اضغط مطول في المربع واختار «لصق».'}};
 
 let busy=false;
@@ -384,6 +402,7 @@ $('bGo').onclick=async()=>{
   if(!list.length&&S.items.length)list=S.items.map(s=>Object.assign({},s,{done:false}));
   if(!list.length){$('err').textContent='ما قدرت أقرا أي عنوان. تأكد إن كل سطر فيه اسم الشارع ورقم البيت.';return}
   const seen=new Set();list=list.filter(s=>{const k=(s.no??'')+'|'+full(s).toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
+  list.forEach((s,i)=>{s.idx=i});
   busy=true;$('bGo').disabled=true;$('prog').classList.add('show');
   const step=(i,t,w)=>{$('pbar').style.width=(i/t*100)+'%';$('ptxt').textContent=`${w}: ${i} من ${t}`};
   try{
@@ -400,8 +419,12 @@ $('bGo').onclick=async()=>{
     const gm=new Map();for(const x of ok){const k=gkey(x);if(!gm.has(k))gm.set(k,{k,list:[]});gm.get(k).list.push(x)}
     const gs=[...gm.values()];
     for(const g of gs){const d=D[g.k];g.lat=d?d.lat:g.list.reduce((t,x)=>t+x.lat,0)/g.list.length;g.lon=d?d.lon:g.list.reduce((t,x)=>t+x.lon,0)/g.list.length}
-    gs.forEach(g=>g.list.sort((a,b)=>a.street.localeCompare(b.street)||a.num-b.num||a.add.localeCompare(b.add)));
-    let route=nearest(S.startPt,gs);if(S.improve)route=twoOpt(S.startPt,route);if(S.far)route.reverse();
+    gs.forEach(g=>g.list.sort((a,b)=>S.order==='near'?(a.street.localeCompare(b.street)||a.num-b.num||a.add.localeCompare(b.add)):((a.no??1e6+(a.idx||0))-(b.no??1e6+(b.idx||0)))));
+    const ord=s=>s.no??(1e6+(s.idx||0));
+    gs.forEach(g=>{g.o=Math.min(...g.list.map(ord))});
+    let route;
+    if(S.order==='near'){route=nearStreets(S.startPt,gs);if(S.far)route.reverse()}
+    else route=gs.slice().sort((a,b)=>a.o-b.o);
     S.items=route.flatMap(g=>g.list).concat(bad);save();render();tab('route');
     const nb=groups().filter(g=>g.list.length>1).length;
     toast(`رتبت ${ok.length} عنوان في ${route.length} ستوب`+(nb?`، منها ${nb} عمارة فيها أكثر من عنوان`:''));
