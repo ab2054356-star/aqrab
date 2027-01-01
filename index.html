@@ -29,8 +29,8 @@ h1{font-size:23px;margin:0;line-height:1.1}
 .ids small{display:block;font-size:12px;color:#c9d1ee;font-weight:400}
 .ids b{display:block;font-size:21px;letter-spacing:1px;text-align:right}
 .ids b.none{font-size:14px;color:var(--mut);letter-spacing:0}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding-bottom:10px}
-.tabs button{background:#232c50;color:#c9d1ee;min-height:44px;padding:0 4px;font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-bottom:10px}
+.tabs button{background:#232c50;color:#c9d1ee;min-height:44px;padding:0 2px;font-size:14px}
 .tabs button[aria-selected=true]{background:var(--acc);color:#1a0d00}
 section.view{display:none;padding-top:12px}section.view.on{display:block}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px}
@@ -73,7 +73,8 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 .m.done .tick{background:var(--ok);color:#fff}
 .acts{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px}
 .go{background:var(--blue);color:#fff;font-size:19px}
-.acts.one{grid-template-columns:2fr 1fr 52px}.tick.on{background:var(--ok);color:#fff}
+.acts.one{grid-template-columns:1.6fr 1fr 48px 48px}
+.rtn{min-height:44px;width:48px;padding:0;background:#3a1f22;color:#ffb3b5;font-size:20px;flex:none}.tick.on{background:var(--ok);color:#fff}
 .door{background:transparent;border:1px solid var(--line);color:var(--mut);font-size:14px;min-height:48px;padding:0 8px}
 .door.saved{border-color:var(--ok);color:var(--ok)}
 .seat{background:#2a1a0a;border:2px solid var(--acc);border-radius:18px;padding:14px;margin:0 0 12px}
@@ -88,10 +89,18 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 .walk>b{font-size:17px;color:#7be3ac}
 .g.inw{border-inline-start:5px solid var(--ok)}
 details.fins{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 12px;margin:12px 0}
+details.fins.ret summary{color:#ffb3b5}
+details.fins.ret .ft{text-decoration:none;color:var(--ink)}
 details.fins summary{cursor:pointer;font-weight:700;padding:12px 0;color:var(--ok)}
 .frow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
 .frow .num{width:34px;height:34px;font-size:14px;flex:none}
 .frow .ft{flex:1;text-align:right;text-decoration:line-through;color:var(--mut);font-weight:600}
+.kps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kp{background:var(--bg);border-radius:12px;padding:8px;text-align:center}.kp small{display:block;font-size:12px;color:var(--mut)}.kp b{font-size:20px}
+.br{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}.br:last-child{border:0}.br>span{font-size:14px;min-width:54px}
+.bt{flex:1;height:12px;background:var(--bg);border-radius:6px;overflow:hidden}.bt i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.br>b{font-size:14px;min-width:64px;text-align:left}
+.hrow{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.hrow:last-child{border:0}
 .shead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:18px 2px 8px;padding-top:12px;border-top:2px solid var(--line)}
 .shead.fin{opacity:.55}
 .sname{font-size:18px;font-weight:700;direction:ltr;text-align:right}
@@ -145,6 +154,7 @@ details.fins summary{cursor:pointer;font-weight:700;padding:12px 0;color:var(--o
     <button id="t-route" role="tab" aria-selected="true">المسار</button>
     <button id="t-map" role="tab" aria-selected="false">الخريطة</button>
     <button id="t-van" role="tab" aria-selected="false">الباص</button>
+    <button id="t-sum" role="tab" aria-selected="false">الملخص</button>
     <button id="t-input" role="tab" aria-selected="false">العناوين</button>
   </div>
 </div></header>
@@ -153,6 +163,7 @@ details.fins summary{cursor:pointer;font-weight:700;padding:12px 0;color:var(--o
 <section class="view on" id="v-route"></section>
 <section class="view" id="v-map"></section>
 <section class="view" id="v-van"></section>
+<section class="view" id="v-sum"></section>
 <section class="view" id="v-input">
   <div class="panel">
     <h2>عناوين اليوم</h2>
@@ -177,6 +188,8 @@ details.fins summary{cursor:pointer;font-weight:700;padding:12px 0;color:var(--o
     <label class="chk"><input type="checkbox" id="far">مع «الأقرب فالأقرب»: ابدأ من الأبعد، وخلّص قريب من المستودع</label>
     <label class="chk"><input type="checkbox" id="bag">اجمع العناوين اللي في نفس العمارة (من سجل المباني BAG)</label>
     <p class="note">بعد ما تغيّر إعداد، اضغط «رتّب» مرة ثانية.</p>
+    <button class="sec" id="bUpd" style="width:100%;margin-top:12px">🔄 حدّث التطبيق</button>
+    <p class="note" id="verTxt" style="text-align:center"></p>
   </div>
   <div class="panel">
     <h2>شفت جديد</h2>
@@ -188,6 +201,10 @@ details.fins summary{cursor:pointer;font-weight:700;padding:12px 0;color:var(--o
 
 <div class="toast" id="toast"></div>
 <div class="dlg" id="idDlg"><div class="box"><h3 id="idT"></h3><p class="hint">ينحفظ في جوالك بس، ما ينرفع على GitHub.</p><input type="text" id="idIn" inputmode="numeric" autocomplete="off" style="font-size:22px"><div class="row"><button class="pri" id="idOk">احفظ</button><button class="sec" id="idNo">إلغاء</button></div></div></div>
+<div class="dlg" id="retDlg"><div class="box"><h3>↩ راجع · ليش؟</h3><p class="hint" id="retWho" dir="ltr" style="text-align:right"></p>
+  <div class="row"><button class="sec" data-r="ما أحد فتح">🚪 ما أحد فتح</button><button class="sec" data-r="العنوان غلط">❓ العنوان غلط</button></div>
+  <div class="row"><button class="sec" data-r="مغلق">🔒 مغلق</button><button class="sec" data-r="">بدون سبب</button></div>
+  <div class="row"><button class="danger" id="retNo">إلغاء</button></div></div></div>
 <div class="dlg" id="dlg"><div class="box"><h3>تمسح القائمة؟</h3><p class="hint">نقطة البداية وأماكن الأبواب تبقى محفوظة.</p><div class="row"><button class="danger" id="dOk">امسح</button><button class="sec" id="dNo">إلغاء</button></div></div></div>
 
 <script>
@@ -197,7 +214,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let S=Object.assign({start:DEF_START,items:[],improve:false,startPt:null,far:true,bag:true,vanN:6,vanBy:'stops',order:'sheet',smart:true,walk:true,merged:[]},load(K,{}));
+let S=Object.assign({start:DEF_START,items:[],improve:false,startPt:null,far:true,bag:true,vanN:6,vanBy:'stops',order:'sheet',smart:true,walk:true,merged:[],shift:{start:null,events:[]}},load(K,{}));
 if(!Array.isArray(S.items))S.items=[];
 let G=load(GK,{}),P=load(PK,{}),D=load(DK,{});
 const save=()=>store(K,S);
@@ -356,7 +373,7 @@ function render(){
   $('count').innerHTML=ok.length?`باقي <b>${ok.length-fin}</b> · خلصت ${fin}`:'';
   $('done').style.width=ok.length?(fin/ok.length*100)+'%':'0';
   const gs=groups(),{secs,of}=vanSecs(gs),secI=g=>of[g.k+'#'+g.list[0].id]??0;
-  renderRoute(gs,ok,bad,secI);renderVan(gs,secs);renderMap(gs,secI);
+  renderRoute(gs,ok,bad,secI);renderVan(gs,secs);renderMap(gs,secI);renderSum(gs);
 }
 function renderRoute(gs,ok,bad,secI){
   const R=$('v-route');
@@ -383,7 +400,7 @@ function renderRoute(gs,ok,bad,secI){
     const prev=i===0?S.startPt:gs[i-1],d=prev&&prev.lat!=null?dist(prev,g):0;
     const si=secI(g),multi=g.list.length>1,s0=g.list[0],nos=g.list.map(s=>s.no).filter(x=>x!=null),pcs=g.list.reduce((t,s)=>t+(s.pcs||0),0);
     const title=multi?(new Set(g.list.map(s=>s.street)).size===1?`${esc(s0.street)} ${esc([...new Set(g.list.map(s=>s.num+s.add))].join(', '))}`:esc(g.list.map(label).join(' · '))):esc(label(s0));
-    const mem=g.list.map(s=>`<div class="m${s.done?' done':''}" data-id="${s.id}"><span class="ml">${esc(label(s))}${s.no!=null?` <span class="sub">(ستوب ${esc(s.no)})</span>`:''}${s.pcs>1?` <span class="sub">· ${esc(s.pcs)} طرود</span>`:''}</span><button class="tick" data-a="tick" aria-label="خلصت">✓</button></div>`).join('');
+    const mem=g.list.map(s=>`<div class="m${s.done?' done':''}" data-id="${s.id}"><span class="ml">${esc(label(s))}${s.no!=null?` <span class="sub">(ستوب ${esc(s.no)})</span>`:''}${s.pcs>1?` <span class="sub">· ${esc(s.pcs)} طرود</span>`:''}</span><span style="display:flex;gap:6px;flex:none"><button class="rtn" data-a="ret" aria-label="راجع">↩</button><button class="tick" data-a="tick" aria-label="خلصت">✓</button></span></div>`).join('');
     let wh='';
     if(walk[i]){const w=walk[i],ls=w.part.flatMap(x=>x.list),pc=ls.reduce((t,x)=>t+(x.pcs||1),0),done=w.part.every(x=>x.done);
       wh=`<div class="walk${done?' fin':''}"><b>🚶 وقّف هنا ووصّلها مشي</b><div class="sub">${w.part.length} ستوبات · ${ls.length} عنوان${pc>ls.length?' · '+pc+' طرد':''} · أبعد واحد ${kmTxt(w.far)}</div><ul class="wl">${ls.map(x=>`<li class="${x.done?'d':''}"><span dir="ltr">${esc(label(x))}</span>${x.no!=null?` <span class="sub">(ستوب ${esc(x.no)})</span>`:''}</li>`).join('')}</ul><div class="row" style="margin-top:6px"><a class="btn go" style="font-size:16px" href="${esc(gmaps(navTo(w.part[0])))}" target="_blank" rel="noopener">🅿️ روح لنقطة الوقوف</a><button class="sdone" data-a="bdone" data-run="${esc(ls.map(x=>x.id).join(','))}">${done?'✓ خلصت الوقفة':'✓ تم الوقفة'}</button></div></div>`}
@@ -392,11 +409,14 @@ function renderRoute(gs,ok,bad,secI){
       <div>${multi?`<span class="bld">🏢 نفس العمارة · ${g.list.length} عناوين</span>`:''}<div class="gt">${title}</div>
       <div class="sub"><span dir="ltr">${esc(pcTxt(s0))} ${esc(s0.city)}</span>${nos.length?' · ستوب الورقة '+esc(ranges(nos)):''}${pcs>g.list.length?' · '+pcs+' طرود':''} · ${kmTxt(d)}</div></div></div>
       ${multi?`<div class="mem">${mem}</div>`:''}
-      <div class="acts${multi?'':' one'}"><a class="btn go" href="${esc(gmaps(navTo(g)))}" target="_blank" rel="noopener">${g.door?'روح للباب ←':'روح ←'}</a><button class="door${g.door?' saved':''}" data-a="door">${g.door?'✓ الباب محفوظ':'📍 احفظ مكان الباب'}</button>${multi?'':`<button class="tick${s0.done?' on':''}" data-a="tick" aria-label="خلصت">✓</button>`}</div>
+      <div class="acts${multi?'':' one'}"><a class="btn go" href="${esc(gmaps(navTo(g)))}" target="_blank" rel="noopener">${g.door?'روح للباب ←':'روح ←'}</a><button class="door${g.door?' saved':''}" data-a="door">${g.door?'✓ الباب محفوظ':'📍 احفظ مكان الباب'}</button>${multi?'':`<button class="rtn" data-a="ret" aria-label="راجع">↩</button><button class="tick${s0.done?' on':''}" data-a="tick" aria-label="خلصت">✓</button>`}</div>
     </div>`;
   }).join('');
   const FI=gs.map((g,i)=>i).filter(i=>gs[i].done);
-  const finHtml=FI.length?`<details class="fins"><summary>✓ اللي خلصتها (${FI.reduce((t,i)=>t+gs[i].list.length,0)} عنوان) · اضغط تشوفها</summary>${FI.map(i=>{const g=gs[i];return `<div class="frow"><span class="num">${i+1}</span><span class="ft" dir="ltr">${esc(g.list.length>1?g.list[0].street+' '+g.list.map(x=>x.num+x.add).join(', '):label(g.list[0]))}</span><button class="sdone" data-a="undo" data-run="${esc(g.list.map(x=>x.id).join(','))}">↩ رجّعها</button></div>`}).join('')}</details>`:'';
+  const doneIts=FI.flatMap(i=>gs[i].list.map(x=>({x,i}))),okI=doneIts.filter(o=>o.x.st!=='ret'),retI=doneIts.filter(o=>o.x.st==='ret');
+  const frow=o=>`<div class="frow"><span class="num">${o.i+1}</span><span class="ft" dir="ltr">${esc(label(o.x))}${o.x.no!=null?' · '+esc(o.x.no):''}${o.x.st==='ret'&&o.x.reason?`<small> (${esc(o.x.reason)})</small>`:''}</span><button class="sdone" data-a="undo" data-run="${esc(o.x.id)}">⟲ رجّعها</button></div>`;
+  const finHtml=(okI.length?`<details class="fins"><summary>✓ سلّمتها (${okI.length} عنوان) · اضغط تشوفها</summary>${okI.map(frow).join('')}</details>`:'')+
+    (retI.length?`<details class="fins ret" open><summary>↩ راجع (${retI.length} عنوان) · سلّمها في المستودع</summary>${retI.map(frow).join('')}</details>`:'');
   const allDone=!AI.length?`<div class="empty" style="margin:10px 0"><div style="font-size:22px;font-weight:700;color:var(--ok)">خلصت الشفت كامل 👏</div>الله يعطيك العافية.</div>`:'';
   const last=gs[gs.length-1],back=last&&S.startPt?dist(last,S.startPt):0;km+=back;
   let seat='';const cb=next<0?-1:Math.floor(next/10);
@@ -408,11 +428,56 @@ function renderRoute(gs,ok,bad,secI){
       <ol start="${cb*10+1}">${part.map(g=>{const si=secI(g);return `<li class="${g.done?'d':''}"><span dir="ltr">${esc(g.list.length>1?g.list[0].street+' '+g.list.map(x=>x.num+x.add).join(', '):label(g.list[0]))}</span><i style="background:${COL[si]}">${LET[si]}</i></li>`}).join('')}</ol>
       <div class="row" style="margin-top:6px"><a class="btn sroute" href="${esc(gmaps(nav[nav.length-1],orig,nav.slice(0,-1)))}" target="_blank" rel="noopener">🗺️ مسار هذي العشرة</a><button class="sdone" data-a="bdone" data-run="${esc(part.map(g=>g.list.map(x=>x.id).join(',')).join(','))}">✓ تم العشرة</button></div></div>`;
   }
-  R.innerHTML=seat+mergedNote+(bad.length?`<div class="panel" style="border-color:var(--bad)"><b class="err">رتبت ${ok.length} من ${S.items.length} عنوان. ${bad.length} عنوان ما لقيت مكانه، تلقاهم تحت بالأحمر.</b></div>`:'')+
+  const sh=S.shift||{};
+  const startHtml=!sh.start?`<button class="pri" data-a="start" style="width:100%;margin:0 0 12px;min-height:54px">▶️ ابدأ الشفت</button>`:`<div class="sub" style="text-align:center;margin:0 0 10px;font-size:14px">⏱ بدأت الشفت ${clk(sh.start)} · صار لك ${hm((sh.end||Date.now())-sh.start)}</div>`;
+  R.innerHTML=startHtml+seat+mergedNote+(bad.length?`<div class="panel" style="border-color:var(--bad)"><b class="err">رتبت ${ok.length} من ${S.items.length} عنوان. ${bad.length} عنوان ما لقيت مكانه، تلقاهم تحت بالأحمر.</b></div>`:'')+
   `<div class="panel"><h2>المسار كامل · ${gs.length} ستوب</h2><p class="hint">كل زر يفتح Google Maps بعشرة ستوبات. العمارة تنحسب ستوب واحد. المسافة مع الرجعة للمستودع تقريبًا ${km.toFixed(1)} كم بخط مستقيم.</p><div class="chunks">${chunks}</div></div>
   <div class="start"><span class="pin">🏠</span><div><b>${esc(S.start)}</b><div class="sub">نقطة البداية</div></div></div>${cards}${allDone}`+
   (last?`<div class="start"><span class="pin">🏠</span><div><a href="${esc(gmaps(S.start,navTo(last)))}" target="_blank" rel="noopener">${esc(S.start)}</a><div class="sub">الرجعة للمستودع · ${kmTxt(back)}</div></div></div>`:'')+finHtml+
   (bad.length?`<div class="panel" style="border-color:var(--bad)"><h2 class="err">ما لقيت مكان ${bad.length} عنوان</h2><p class="hint">تأكد من الرمز البريدي ورقم البيت. صحّحها في «العناوين» واضغط «رتّب» مرة ثانية.</p>${bad.map(s=>`<div class="sub" dir="ltr" style="text-align:right">${s.no!=null?esc(s.no)+'. ':''}${esc(full(s))}${s.netErr?' (مشكلة اتصال)':' (ما انلقى)'}</div>`).join('')}</div>`:'');
+}
+const hm=ms=>{const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);return h?`${h} س ${m%60} د`:`${m} د`};
+const clk=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const HK='aqrab_hist_v1';
+function shiftStats(gs){
+  const sh=S.shift||{},all=S.items.filter(s=>s.lat!=null);
+  const ok=all.filter(s=>s.done&&s.st!=='ret'),ret=all.filter(s=>s.done&&s.st==='ret'),left=all.length-ok.length-ret.length;
+  const ats=all.filter(s=>s.done&&s.at).map(s=>s.at);
+  const end=sh.end||(left===0&&ats.length?Math.max(...ats):Date.now()),dur=sh.start?end-sh.start:0;
+  return {sh,all,ok,ret,left,end,dur,rate:dur>0?(ok.length+ret.length)/(dur/3600000):0};
+}
+function saveHist(){
+  const st=shiftStats(groups());if(!st.sh.start)return;
+  const H=load(HK,[]),e={id:st.sh.start,date:st.sh.start,start:st.sh.start,end:st.end,dur:st.dur,ok:st.ok.length,ret:st.ret.length,total:st.all.length};
+  const i=H.findIndex(x=>x.id===e.id);if(i>=0)H[i]=e;else H.unshift(e);store(HK,H.slice(0,30));
+}
+function renderSum(gs){
+  const V=$('v-sum'),st=shiftStats(gs),sh=st.sh,H=load(HK,[]);
+  let h='';
+  if(!S.items.length&&!H.length){V.innerHTML=`<div class="empty">رتّب عناوين الشفت أول، وبعدها اضغط «▶️ ابدأ الشفت» في المسار.</div>`;return}
+  if(!sh.start)h+=`<div class="empty" style="margin-bottom:12px">الشفت لسا ما بدأ. اضغط «▶️ ابدأ الشفت» في المسار لما تطلع من المستودع، أو بيبدأ الوقت لحاله مع أول ✓.</div>`;
+  else{
+    const fin=!!sh.end||st.left===0,per=st.ok.length+st.ret.length?st.dur/(st.ok.length+st.ret.length):0;
+    const kp=(l,v,c)=>`<div class="kp"><small>${l}</small><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
+    h+=`<div class="panel"><h2>${fin?'✅ ملخص الشفت':'⏱ الشفت شغال'}</h2><div class="kps">
+      ${kp('البداية',clk(sh.start))}${kp(fin?'النهاية':'الحين',clk(st.end))}${kp('المدة',hm(st.dur),'var(--acc)')}
+      ${kp('سلّمت',st.ok.length,'var(--ok)')}${kp('راجع',st.ret.length,st.ret.length?'#ffb3b5':'')}${kp('باقي',st.left)}
+      ${kp('ستوب بالساعة',st.rate.toFixed(1))}${kp('دقيقة للستوب',per?(per/60000).toFixed(1):'–')}${kp('من',st.all.length)}</div>
+      ${sh.end?`<p class="note">الملخص محفوظ في «الشفتات السابقة» تحت.</p>`:`<button class="pri" data-a="endshift" style="width:100%;margin-top:12px">⏹ أنهي الشفت واحفظ الملخص</button>`}</div>`;
+    const rows=[];let prevEnd=sh.start;
+    for(let k=0;k<gs.length;k+=10){const part=gs.slice(k,k+10),its=part.flatMap(g=>g.list);if(!its.length||!its.every(x=>x.done&&x.at))break;const e=Math.max(...its.map(x=>x.at));rows.push({k,n:part.length,d:e-prevEnd});prevEnd=e}
+    if(rows.length){const mx=Math.max(1,...rows.map(r=>r.d)),avg=rows.reduce((t,r)=>t+r.d,0)/rows.length;
+      h+=`<div class="panel"><h2>وقت كل عشرة</h2><p class="hint">المتوسط ${hm(avg)} للعشرة. الأحمر أبطأ من المتوسط بكثير.</p>${rows.map(r=>`<div class="br"><span>${r.k+1}–${r.k+r.n}</span><div class="bt"><i style="width:${Math.max(4,r.d/mx*100)}%;${r.d>avg*1.3?'background:var(--bad)':''}"></i></div><b>${hm(r.d)}</b></div>`).join('')}</div>`}
+    const doneAt=st.all.filter(x=>x.done&&x.at).map(x=>x.at).sort((a,b)=>a-b);
+    const sing=st.all.filter(x=>x.one&&x.done&&x.at).map(x=>{let pv=sh.start;for(const t of doneAt){if(t<x.at)pv=t;else break}return{x,d:x.at-pv}}).sort((a,b)=>b.d-a.d);
+    if(sing.length)h+=`<div class="panel"><h2>ستوبات سجلتها لحالها</h2><p class="hint">الوقت من آخر ضغطة قبلها، يعني يشمل السواقة لها.</p>${sing.slice(0,15).map(o=>`<div class="br"><span dir="ltr" style="flex:1;text-align:right">${esc(label(o.x))}${o.x.no!=null?' · '+esc(o.x.no):''}${o.x.st==='ret'?' ↩':''}</span><b>${hm(o.d)}</b></div>`).join('')}</div>`;
+    if(st.ret.length)h+=`<div class="panel" style="border-color:#ffb3b5"><h2>↩ الراجع (${st.ret.length})</h2>${st.ret.map(x=>`<div class="br"><span dir="ltr" style="flex:1;text-align:right">${x.no!=null?esc(x.no)+'. ':''}${esc(full(x))}</span><b style="color:#ffb3b5;font-size:14px">${esc(x.reason||'')}</b></div>`).join('')}</div>`;
+  }
+  if(H.length){
+    h+=`<div class="panel"><h2>الشفتات السابقة</h2>${H.slice(0,10).map((e,i)=>{const d=new Date(e.date),r=e.dur>0?(e.ok+e.ret)/(e.dur/3600000):0,p=H[i+1],cmp=p&&p.dur>0&&e.dur>0?Math.round((e.dur/Math.max(1,e.ok+e.ret)-p.dur/Math.max(1,p.ok+p.ret))/60000*10)/10:null;
+      return `<div class="hrow"><b>${d.getDate()}/${d.getMonth()+1}</b><span>${hm(e.dur)} · ${e.ok} سلّمت${e.ret?' · '+e.ret+' راجع':''} · ${r.toFixed(1)}/ساعة</span>${cmp!=null?`<small style="color:${cmp<=0?'var(--ok)':'var(--bad)'}">${cmp<=0?'أسرع':'أبطأ'} ${Math.abs(cmp)} د/ستوب</small>`:''}</div>`}).join('')}</div>`;
+  }
+  V.innerHTML=h;
 }
 function renderVan(gs,secs){
   const V=$('v-van');
@@ -450,11 +515,11 @@ function drawMap(){
 
 /* ---------- التبويبات والأزرار ---------- */
 function tab(t){
-  for(const v of ['route','map','van','input']){$('v-'+v).classList.toggle('on',v===t);$('t-'+v).setAttribute('aria-selected',v===t)}
+  for(const v of ['route','map','van','sum','input']){$('v-'+v).classList.toggle('on',v===t);$('t-'+v).setAttribute('aria-selected',v===t)}
   window.scrollTo(0,0);
   if(t==='map'){drawMap();const c=document.querySelector('.mn.cur');if(c)c.scrollIntoView({block:'center'})}
 }
-for(const v of ['route','map','van','input'])$('t-'+v).onclick=()=>tab(v);
+for(const v of ['route','map','van','sum','input'])$('t-'+v).onclick=()=>tab(v);
 new ResizeObserver(()=>{if($('v-map').classList.contains('on'))drawMap()}).observe($('v-map'));
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),4000)};
 
@@ -468,6 +533,7 @@ let busy=false;
 $('bGo').onclick=async()=>{
   if(busy)return;$('err').textContent='';
   let list=parse($('txt').value);
+  const fresh=list.length>0;
   if(!list.length&&S.items.length)list=S.items.map(s=>Object.assign({},s,{done:false}));
   if(!list.length){$('err').textContent='ما قدرت أقرا أي عنوان. تأكد إن كل سطر فيه اسم الشارع ورقم البيت.';return}
   const seen=new Set();list=list.filter(s=>{const k=(s.no??'')+'|'+full(s).toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
@@ -495,6 +561,7 @@ $('bGo').onclick=async()=>{
     if(S.order==='near'){route=nearStreets(S.startPt,gs);if(S.far)route.reverse()}
     else{route=gs.slice().sort((a,b)=>a.o-b.o);S.merged=[];if(S.smart){const r=smartMerge(route);route=r.route;S.merged=r.merged}}
     if(S.order==='near')S.merged=[];
+    if(fresh){if(S.shift&&S.shift.start&&S.items.some(x=>x.done))saveHist();S.shift={start:null,events:[]}}
     S.items=route.flatMap(g=>g.list).concat(bad);save();render();tab('route');
     const nb=groups().filter(g=>g.list.length>1).length;
     toast(`رتبت ${ok.length} عنوان في ${route.length} ستوب`+(nb?`، منها ${nb} عمارة فيها أكثر من عنوان`:''));
@@ -502,6 +569,9 @@ $('bGo').onclick=async()=>{
   finally{busy=false;$('bGo').disabled=false;$('prog').classList.remove('show')}
 };
 
+let retId=null;
+function mark(its,st,reason,one){const t=Date.now();S.shift=S.shift||{};if(!S.shift.start)S.shift.start=t;its.forEach(x=>{x.done=true;x.st=st;x.reason=reason;x.at=t;x.one=one})}
+function unmark(x){x.done=false;delete x.st;delete x.reason;delete x.at;delete x.one}
 const curBatch=()=>{const gs=groups(),i=gs.findIndex(g=>!g.done);return{i:i<0?-1:Math.floor(i/10),n:gs.length}};
 function batchToast(before){
   const a=curBatch();
@@ -512,10 +582,12 @@ function batchToast(before){
 $('v-route').addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const before=curBatch();
-  if(b.dataset.a==='undo'){const ids=new Set(b.dataset.run.split(','));S.items.forEach(x=>{if(ids.has(x.id))x.done=false});save();render();toast('رجّعتها للقائمة');return}
-  if(b.dataset.a==='bdone'){const ids=new Set(b.dataset.run.split(','));S.items.forEach(x=>{if(ids.has(x.id))x.done=true});save();render();batchToast(before);return}
-  if(b.dataset.a==='sdone'){const ids=new Set(b.dataset.run.split(','));const its=S.items.filter(x=>ids.has(x.id));const to=!its.every(x=>x.done);its.forEach(x=>{x.done=to});save();render();if(!batchToast(before)&&to)toast('خلصت الشارع ✓');return}
-  if(b.dataset.a==='tick'){const s=S.items.find(x=>x.id===b.closest('[data-id]').dataset.id);if(s){s.done=!s.done;save();render();batchToast(before)}return}
+  if(b.dataset.a==='start'){S.shift={start:Date.now(),events:[]};save();render();toast('بدأ الشفت ⏱ بالتوفيق');return}
+  if(b.dataset.a==='undo'){const ids=new Set(b.dataset.run.split(','));S.items.forEach(x=>{if(ids.has(x.id))unmark(x)});save();render();toast('رجّعتها للقائمة');return}
+  if(b.dataset.a==='bdone'){const ids=new Set(b.dataset.run.split(','));mark(S.items.filter(x=>ids.has(x.id)&&!x.done),'ok','',false);save();render();batchToast(before);return}
+  if(b.dataset.a==='sdone'){const ids=new Set(b.dataset.run.split(','));const its=S.items.filter(x=>ids.has(x.id));const to=!its.every(x=>x.done);if(to)mark(its.filter(x=>!x.done),'ok','',false);else its.forEach(unmark);save();render();if(!batchToast(before)&&to)toast('خلصت الشارع ✓');return}
+  if(b.dataset.a==='tick'){const s=S.items.find(x=>x.id===b.closest('[data-id]').dataset.id);if(s){if(s.done)unmark(s);else mark([s],'ok','',true);save();render();batchToast(before)}return}
+  if(b.dataset.a==='ret'){const s=S.items.find(x=>x.id===b.closest('[data-id]').dataset.id);if(s){retId=s.id;$('retWho').textContent=full(s);$('retDlg').classList.add('show')}return}
   if(b.dataset.a==='door'){
     const k=b.closest('[data-g]').dataset.g;
     if(!navigator.geolocation){toast('الجوال ما يدعم تحديد المكان.');return}
@@ -528,9 +600,14 @@ $('v-route').addEventListener('click',e=>{
 });
 $('v-map').addEventListener('click',e=>{const b=e.target.closest('.mhit');if(!b)return;const i=+b.dataset.s;mapOpen=mapOpen===i?-1:i;render()});
 $('v-van').addEventListener('change',e=>{const t=e.target;if(t.id==='vanN'){S.vanN=+t.value;save();render()}else if(t.name==='vanBy'){S.vanBy=t.value;save();render()}});
+document.querySelectorAll('#retDlg [data-r]').forEach(bt=>bt.onclick=()=>{const before=curBatch(),s=S.items.find(x=>x.id===retId);$('retDlg').classList.remove('show');if(!s)return;mark([s],'ret',bt.dataset.r,true);save();render();if(!batchToast(before))toast('↩ انحط في الراجع'+(bt.dataset.r?': '+bt.dataset.r:''))});
+$('retNo').onclick=()=>$('retDlg').classList.remove('show');
+$('v-sum').addEventListener('click',e=>{const b=e.target.closest('[data-a=endshift]');if(!b)return;S.shift.end=Date.now();save();saveHist();render();toast('حفظت ملخص الشفت ✅')});
+const VER='17';$('verTxt').textContent='النسخة '+VER;
+$('bUpd').onclick=async()=>{$('bUpd').textContent='أحدّث...';try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update().catch(()=>{})))}}catch(e){}location.reload()};
 $('bClear').onclick=()=>$('dlg').classList.add('show');
 $('dNo').onclick=()=>$('dlg').classList.remove('show');
-$('dOk').onclick=()=>{S.items=[];save();$('txt').value='';render();$('dlg').classList.remove('show');tab('input')};
+$('dOk').onclick=()=>{if(S.shift&&S.shift.start)saveHist();S.shift={start:null,events:[]};S.items=[];save();$('txt').value='';render();$('dlg').classList.remove('show');tab('input')};
 
 const IK='aqrab_ids_v1';let IDS=load(IK,{p:'',s:''}),idKey='p';
 const showIds=()=>{for(const[k,el]of[['p','vP'],['s','vS']]){const v=IDS[k];$(el).textContent=v||'اضغط وأكتبه';$(el).classList.toggle('none',!v)}};
