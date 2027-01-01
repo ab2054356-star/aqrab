@@ -82,6 +82,10 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 .seat li{margin:3px 0;font-size:16px;font-weight:600}
 .seat li.d{opacity:.45;text-decoration:line-through}
 .seat i{font-style:normal;display:inline-block;min-width:22px;text-align:center;border-radius:6px;color:#fff;font-size:13px;padding:0 4px;margin-inline-start:4px}
+.walk{background:#0f2a1d;border:2px solid var(--ok);border-radius:16px;padding:12px;margin:6px 0 8px}
+.walk.fin{opacity:.55}
+.walk>b{font-size:17px;color:#7be3ac}
+.g.inw{border-inline-start:5px solid var(--ok)}
 .shead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:18px 2px 8px;padding-top:12px;border-top:2px solid var(--line)}
 .shead.fin{opacity:.55}
 .sname{font-size:18px;font-weight:700;direction:ltr;text-align:right}
@@ -162,6 +166,8 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
     <div style="margin-top:12px"><b>طريقة الترتيب</b></div>
     <label class="chk"><input type="radio" name="order" value="sheet">نفس ترتيب ورقة PostNL (أرقام الستوب)</label>
     <label class="chk"><input type="radio" name="order" value="near">الأقرب فالأقرب بالشوارع (كل شارع يخلص كامل قبل اللي بعده)</label>
+    <label class="chk"><input type="checkbox" id="smart">مع ترتيب الورقة: لو الشارع ينقسم وجزئينه قريبين (أقل من ٢٠٠ م)، اجمعهم</label>
+    <label class="chk"><input type="checkbox" id="walk">بيّن «وقّف وامشِ» للستوبات القريبة من بعض</label>
     <label class="chk"><input type="checkbox" id="far">مع «الأقرب فالأقرب»: ابدأ من الأبعد، وخلّص قريب من المستودع</label>
     <label class="chk"><input type="checkbox" id="bag">اجمع العناوين اللي في نفس العمارة (من سجل المباني BAG)</label>
     <p class="note">بعد ما تغيّر إعداد، اضغط «رتّب» مرة ثانية.</p>
@@ -185,7 +191,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let S=Object.assign({start:DEF_START,items:[],improve:false,startPt:null,far:true,bag:true,vanN:6,vanBy:'stops',order:'sheet'},load(K,{}));
+let S=Object.assign({start:DEF_START,items:[],improve:false,startPt:null,far:true,bag:true,vanN:6,vanBy:'stops',order:'sheet',smart:true,walk:true,merged:[]},load(K,{}));
 if(!Array.isArray(S.items))S.items=[];
 let G=load(GK,{}),P=load(PK,{}),D=load(DK,{});
 const save=()=>store(K,S);
@@ -282,6 +288,18 @@ function twoOpt(start,route){
     }}
   return r.slice(1);
 }
+const skey=g=>(g.list[0].street+'|'+(g.list[0].city||'')).toLowerCase();
+function smartMerge(route){
+  const runs=[];for(const g of route){const k=skey(g),l=runs[runs.length-1];if(l&&l.k===k)l.gs.push(g);else runs.push({k,gs:[g]})}
+  const out=[],merged=[];
+  for(const r of runs){
+    let idx=-1;for(let i=out.length-1;i>=0;i--)if(out[i].k===r.k){idx=i;break}
+    if(idx>=0){const d=Math.min(...r.gs.flatMap(a=>out[idx].gs.map(b=>dist(a,b))));
+      if(d<=0.2){const before=out[idx].gs.flatMap(g=>g.list.map(x=>x.no)).filter(x=>x!=null);out[idx].gs.push(...r.gs);merged.push({street:r.gs[0].list[0].street,nos:r.gs.flatMap(g=>g.list.map(x=>x.no)).filter(x=>x!=null),after:before,m:Math.round(d*1000)});continue}}
+    out.push(r);
+  }
+  return {route:out.flatMap(r=>r.gs),merged};
+}
 function nearStreets(start,gs){
   const sm=new Map();
   for(const g of gs){const k=(g.list[0].street+'|'+(g.list[0].city||'')).toLowerCase();if(!sm.has(k))sm.set(k,[]);sm.get(k).push(g)}
@@ -341,6 +359,9 @@ function renderRoute(gs,ok,bad,secI){
   let chunks='';
   for(let k=0;k<gs.length;k+=10){const part=gs.slice(k,k+10).map(navTo),prev=k===0?S.start:navTo(gs[k-1]);chunks+=`<a class="btn" href="${esc(gmaps(part[part.length-1],prev,part.slice(0,-1)))}" target="_blank" rel="noopener">🗺️ مسار ${k+1}–${k+part.length}</a>`}
   let km=0,lastSt='';
+  const walk={},inWalk={};
+  if(S.walk)for(let i=0;i<gs.length;){let j=i+1;while(j<gs.length&&dist(gs[i],gs[j])<=0.1)j++;if(j-i>=3){const part=gs.slice(i,j);walk[i]={part,far:Math.max(...part.map(g=>dist(gs[i],g)))};for(let k=i;k<j;k++)inWalk[k]=1;i=j}else i++}
+  const mergedNote=(S.merged||[]).length?`<div class="panel" style="padding:12px 14px;border-color:var(--blue)"><b>📍 جمعت شوارع قريبة</b>${S.merged.map(m=>`<div class="sub" style="font-size:14px;margin-top:4px"><span dir="ltr">${esc(m.street)}</span>: ستوب ${esc(ranges(m.nos))} صار بعد ستوب ${esc(ranges(m.after))} (المسافة ${m.m} م)</div>`).join('')}<p class="note">رقم ستوب الورقة مكتوب على كل عنوان، عشان تلقاه في الاسكنر.</p></div>`:'';
   const sk=g=>(g.list[0].street+'|'+(g.list[0].city||'')).toLowerCase();
   const cards=gs.map((g,i)=>{
     let head='';
@@ -355,7 +376,10 @@ function renderRoute(gs,ok,bad,secI){
     const si=secI(g),multi=g.list.length>1,s0=g.list[0],nos=g.list.map(s=>s.no).filter(x=>x!=null),pcs=g.list.reduce((t,s)=>t+(s.pcs||0),0);
     const title=multi?(new Set(g.list.map(s=>s.street)).size===1?`${esc(s0.street)} ${esc([...new Set(g.list.map(s=>s.num+s.add))].join(', '))}`:esc(g.list.map(label).join(' · '))):esc(label(s0));
     const mem=g.list.map(s=>`<div class="m${s.done?' done':''}" data-id="${s.id}"><span class="ml">${esc(label(s))}${s.no!=null?` <span class="sub">(ستوب ${esc(s.no)})</span>`:''}${s.pcs>1?` <span class="sub">· ${esc(s.pcs)} طرود</span>`:''}</span><button class="tick" data-a="tick" aria-label="خلصت">✓</button></div>`).join('');
-    return head+`<div class="g${g.done?' fin':''}${i===next?' next':''}" data-g="${esc(g.k)}"${multi?'':` data-id="${s0.id}"`}>
+    let wh='';
+    if(walk[i]){const w=walk[i],ls=w.part.flatMap(x=>x.list),pc=ls.reduce((t,x)=>t+(x.pcs||1),0),done=w.part.every(x=>x.done);
+      wh=`<div class="walk${done?' fin':''}"><b>🚶 وقّف هنا ووصّلها مشي</b><div class="sub">${w.part.length} ستوبات · ${ls.length} عنوان${pc>ls.length?' · '+pc+' طرد':''} · أبعد واحد ${kmTxt(w.far)}</div><div class="row" style="margin-top:6px"><a class="btn go" style="font-size:16px" href="${esc(gmaps(navTo(w.part[0])))}" target="_blank" rel="noopener">🅿️ روح لنقطة الوقوف</a><button class="sdone" data-a="bdone" data-run="${esc(ls.map(x=>x.id).join(','))}">${done?'✓ خلصت الوقفة':'✓ تم الوقفة'}</button></div></div>`}
+    return head+wh+`<div class="g${g.done?' fin':''}${i===next?' next':''}${inWalk[i]?' inw':''}" data-g="${esc(g.k)}"${multi?'':` data-id="${s0.id}"`}>
       <div class="gh"><div><div class="num">${i+1}</div><div class="vb" style="background:${COL[si]}"><small>قسم</small>${LET[si]}</div></div>
       <div>${multi?`<span class="bld">🏢 نفس العمارة · ${g.list.length} عناوين</span>`:''}<div class="gt">${title}</div>
       <div class="sub"><span dir="ltr">${esc(pcTxt(s0))} ${esc(s0.city)}</span>${nos.length?' · ستوب الورقة '+esc(ranges(nos)):''}${pcs>g.list.length?' · '+pcs+' طرود':''} · ${kmTxt(d)}</div></div></div>
@@ -373,7 +397,7 @@ function renderRoute(gs,ok,bad,secI){
       <ol start="${cb*10+1}">${part.map(g=>{const si=secI(g);return `<li class="${g.done?'d':''}"><span dir="ltr">${esc(g.list.length>1?g.list[0].street+' '+g.list.map(x=>x.num+x.add).join(', '):label(g.list[0]))}</span><i style="background:${COL[si]}">${LET[si]}</i></li>`}).join('')}</ol>
       <div class="row" style="margin-top:6px"><a class="btn sroute" href="${esc(gmaps(nav[nav.length-1],orig,nav.slice(0,-1)))}" target="_blank" rel="noopener">🗺️ مسار هذي العشرة</a><button class="sdone" data-a="bdone" data-run="${esc(part.map(g=>g.list.map(x=>x.id).join(',')).join(','))}">✓ تم العشرة</button></div></div>`;
   }
-  R.innerHTML=seat+(bad.length?`<div class="panel" style="border-color:var(--bad)"><b class="err">رتبت ${ok.length} من ${S.items.length} عنوان. ${bad.length} عنوان ما لقيت مكانه، تلقاهم تحت بالأحمر.</b></div>`:'')+
+  R.innerHTML=seat+mergedNote+(bad.length?`<div class="panel" style="border-color:var(--bad)"><b class="err">رتبت ${ok.length} من ${S.items.length} عنوان. ${bad.length} عنوان ما لقيت مكانه، تلقاهم تحت بالأحمر.</b></div>`:'')+
   `<div class="panel"><h2>المسار كامل · ${gs.length} ستوب</h2><p class="hint">كل زر يفتح Google Maps بعشرة ستوبات. العمارة تنحسب ستوب واحد. المسافة مع الرجعة للمستودع تقريبًا ${km.toFixed(1)} كم بخط مستقيم.</p><div class="chunks">${chunks}</div></div>
   <div class="start"><span class="pin">🏠</span><div><b>${esc(S.start)}</b><div class="sub">نقطة البداية</div></div></div>${cards}`+
   (last?`<div class="start"><span class="pin">🏠</span><div><a href="${esc(gmaps(S.start,navTo(last)))}" target="_blank" rel="noopener">${esc(S.start)}</a><div class="sub">الرجعة للمستودع · ${kmTxt(back)}</div></div></div>`:'')+
@@ -426,7 +450,7 @@ let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show'
 $('start').value=S.start;
 $('start').onchange=()=>{S.start=$('start').value.trim()||DEF_START;$('start').value=S.start;S.startPt=null;save()};
 document.querySelectorAll('input[name=order]').forEach(r=>{r.checked=r.value===(S.order||'sheet');r.onchange=()=>{S.order=r.value;save()}});
-for(const k of ['far','bag']){$(k).checked=!!S[k];$(k).onchange=e=>{S[k]=e.target.checked;save()}}
+for(const k of ['far','bag','smart','walk']){$(k).checked=!!S[k];$(k).onchange=e=>{S[k]=e.target.checked;save()}}
 $('bPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){$('txt').value=t;$('err').textContent=''}}catch(e){$('err').textContent='ما قدرت ألصق تلقائيًا. اضغط مطول في المربع واختار «لصق».'}};
 
 let busy=false;
@@ -458,7 +482,8 @@ $('bGo').onclick=async()=>{
     gs.forEach(g=>{g.o=Math.min(...g.list.map(ord))});
     let route;
     if(S.order==='near'){route=nearStreets(S.startPt,gs);if(S.far)route.reverse()}
-    else route=gs.slice().sort((a,b)=>a.o-b.o);
+    else{route=gs.slice().sort((a,b)=>a.o-b.o);S.merged=[];if(S.smart){const r=smartMerge(route);route=r.route;S.merged=r.merged}}
+    if(S.order==='near')S.merged=[];
     S.items=route.flatMap(g=>g.list).concat(bad);save();render();tab('route');
     const nb=groups().filter(g=>g.list.length>1).length;
     toast(`رتبت ${ok.length} عنوان في ${route.length} ستوب`+(nb?`، منها ${nb} عمارة فيها أكثر من عنوان`:''));
