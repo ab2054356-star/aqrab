@@ -28,7 +28,7 @@ h1{font-size:23px;margin:0;line-height:1.1}
 .ids button{background:#232c50;border-radius:12px;padding:6px 10px;min-height:auto;display:block;text-align:right;color:var(--ink)}
 .ids small{display:block;font-size:12px;color:#c9d1ee;font-weight:400}
 .ids b{display:block;font-size:21px;letter-spacing:1px;text-align:right}
-.ids b.empty{font-size:14px;color:var(--mut);letter-spacing:0}
+.ids b.none{font-size:14px;color:var(--mut);letter-spacing:0}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding-bottom:10px}
 .tabs button{background:#232c50;color:#c9d1ee;min-height:44px;padding:0 4px;font-size:15px}
 .tabs button[aria-selected=true]{background:var(--acc);color:#1a0d00}
@@ -76,6 +76,12 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 .acts.one{grid-template-columns:2fr 1fr 52px}.tick.on{background:var(--ok);color:#fff}
 .door{background:transparent;border:1px solid var(--line);color:var(--mut);font-size:14px;min-height:48px;padding:0 8px}
 .door.saved{border-color:var(--ok);color:var(--ok)}
+.seat{background:#2a1a0a;border:2px solid var(--acc);border-radius:18px;padding:14px;margin:0 0 12px}
+.seat>b{font-size:19px;display:block;margin-bottom:2px}
+.seat ol{margin:8px 0 10px;padding-inline-start:26px}
+.seat li{margin:3px 0;font-size:16px;font-weight:600}
+.seat li.d{opacity:.45;text-decoration:line-through}
+.seat i{font-style:normal;display:inline-block;min-width:22px;text-align:center;border-radius:6px;color:#fff;font-size:13px;padding:0 4px;margin-inline-start:4px}
 .shead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:18px 2px 8px;padding-top:12px;border-top:2px solid var(--line)}
 .shead.fin{opacity:.55}
 .sname{font-size:18px;font-weight:700;direction:ltr;text-align:right}
@@ -357,7 +363,16 @@ function renderRoute(gs,ok,bad,secI){
     </div>`;
   }).join('');
   const last=gs[gs.length-1],back=last&&S.startPt?dist(last,S.startPt):0;km+=back;
-  R.innerHTML=(bad.length?`<div class="panel" style="border-color:var(--bad)"><b class="err">رتبت ${ok.length} من ${S.items.length} عنوان. ${bad.length} عنوان ما لقيت مكانه، تلقاهم تحت بالأحمر.</b></div>`:'')+
+  let seat='';const cb=next<0?-1:Math.floor(next/10);
+  if(cb>=0){
+    const part=gs.slice(cb*10,cb*10+10),left=part.filter(g=>!g.done).length,n1=part.reduce((t,g)=>t+g.list.length,0),p1=part.reduce((t,g)=>t+g.list.reduce((a,x)=>a+(x.pcs||1),0),0);
+    const nav=part.map(navTo),orig=cb===0?S.start:navTo(gs[cb*10-1]);
+    seat=`<div class="seat"><b>${cb===0?'🪑 خلّ هذي العشرة جنبك عند كرسي السواق':'📦 جهّز العشرة الجاية وحطها جنبك'}</b>
+      <div class="sub">ستوب ${cb*10+1}–${cb*10+part.length} · ${n1} عنوان${p1>n1?' · '+p1+' طرد':''} · باقي ${left} من ${part.length}</div>
+      <ol start="${cb*10+1}">${part.map(g=>{const si=secI(g);return `<li class="${g.done?'d':''}"><span dir="ltr">${esc(g.list.length>1?g.list[0].street+' '+g.list.map(x=>x.num+x.add).join(', '):label(g.list[0]))}</span><i style="background:${COL[si]}">${LET[si]}</i></li>`}).join('')}</ol>
+      <div class="row" style="margin-top:6px"><a class="btn sroute" href="${esc(gmaps(nav[nav.length-1],orig,nav.slice(0,-1)))}" target="_blank" rel="noopener">🗺️ مسار هذي العشرة</a><button class="sdone" data-a="bdone" data-run="${esc(part.map(g=>g.list.map(x=>x.id).join(',')).join(','))}">✓ تم العشرة</button></div></div>`;
+  }
+  R.innerHTML=seat+(bad.length?`<div class="panel" style="border-color:var(--bad)"><b class="err">رتبت ${ok.length} من ${S.items.length} عنوان. ${bad.length} عنوان ما لقيت مكانه، تلقاهم تحت بالأحمر.</b></div>`:'')+
   `<div class="panel"><h2>المسار كامل · ${gs.length} ستوب</h2><p class="hint">كل زر يفتح Google Maps بعشرة ستوبات. العمارة تنحسب ستوب واحد. المسافة مع الرجعة للمستودع تقريبًا ${km.toFixed(1)} كم بخط مستقيم.</p><div class="chunks">${chunks}</div></div>
   <div class="start"><span class="pin">🏠</span><div><b>${esc(S.start)}</b><div class="sub">نقطة البداية</div></div></div>${cards}`+
   (last?`<div class="start"><span class="pin">🏠</span><div><a href="${esc(gmaps(S.start,navTo(last)))}" target="_blank" rel="noopener">${esc(S.start)}</a><div class="sub">الرجعة للمستودع · ${kmTxt(back)}</div></div></div>`:'')+
@@ -449,10 +464,19 @@ $('bGo').onclick=async()=>{
   finally{busy=false;$('bGo').disabled=false;$('prog').classList.remove('show')}
 };
 
+const curBatch=()=>{const gs=groups(),i=gs.findIndex(g=>!g.done);return{i:i<0?-1:Math.floor(i/10),n:gs.length}};
+function batchToast(before){
+  const a=curBatch();
+  if(before.i>=0&&a.i<0){toast('خلصت الشفت كامل 👏 الله يعطيك العافية');return true}
+  if(before.i>=0&&a.i>before.i){toast(`خلصت العشرة ✓ جهّز العشرة الجاية: ستوب ${a.i*10+1}–${Math.min(a.i*10+10,a.n)} وحطها جنبك`);window.scrollTo({top:0,behavior:'smooth'});return true}
+  return false;
+}
 $('v-route').addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
-  if(b.dataset.a==='sdone'){const ids=new Set(b.dataset.run.split(','));const its=S.items.filter(x=>ids.has(x.id));const to=!its.every(x=>x.done);its.forEach(x=>{x.done=to});save();render();if(to)toast('خلصت الشارع ✓');return}
-  if(b.dataset.a==='tick'){const s=S.items.find(x=>x.id===b.closest('[data-id]').dataset.id);if(s){s.done=!s.done;save();render()}return}
+  const before=curBatch();
+  if(b.dataset.a==='bdone'){const ids=new Set(b.dataset.run.split(','));S.items.forEach(x=>{if(ids.has(x.id))x.done=true});save();render();batchToast(before);return}
+  if(b.dataset.a==='sdone'){const ids=new Set(b.dataset.run.split(','));const its=S.items.filter(x=>ids.has(x.id));const to=!its.every(x=>x.done);its.forEach(x=>{x.done=to});save();render();if(!batchToast(before)&&to)toast('خلصت الشارع ✓');return}
+  if(b.dataset.a==='tick'){const s=S.items.find(x=>x.id===b.closest('[data-id]').dataset.id);if(s){s.done=!s.done;save();render();batchToast(before)}return}
   if(b.dataset.a==='door'){
     const k=b.closest('[data-g]').dataset.g;
     if(!navigator.geolocation){toast('الجوال ما يدعم تحديد المكان.');return}
@@ -470,7 +494,7 @@ $('dNo').onclick=()=>$('dlg').classList.remove('show');
 $('dOk').onclick=()=>{S.items=[];save();$('txt').value='';render();$('dlg').classList.remove('show');tab('input')};
 
 const IK='aqrab_ids_v1';let IDS=load(IK,{p:'',s:''}),idKey='p';
-const showIds=()=>{for(const[k,el]of[['p','vP'],['s','vS']]){const v=IDS[k];$(el).textContent=v||'اضغط وأكتبه';$(el).classList.toggle('empty',!v)}};
+const showIds=()=>{for(const[k,el]of[['p','vP'],['s','vS']]){const v=IDS[k];$(el).textContent=v||'اضغط وأكتبه';$(el).classList.toggle('none',!v)}};
 const editId=k=>{idKey=k;$('idT').textContent=k==='p'?'الرقم الشخصي':'كود الاسكنر';$('idIn').value=IDS[k]||'';$('idDlg').classList.add('show');$('idIn').focus()};
 $('idP').onclick=()=>editId('p');$('idS').onclick=()=>editId('s');
 $('idOk').onclick=()=>{IDS[idKey]=$('idIn').value.trim();store(IK,IDS);showIds();$('idDlg').classList.remove('show')};
