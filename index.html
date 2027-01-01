@@ -87,6 +87,11 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 .wl{list-style:none;margin:6px 0 2px;padding:0}.wl li{font-size:16px;font-weight:600;margin:2px 0;text-align:right}.wl li::before{content:'🚶 ';}.wl li.d{opacity:.45;text-decoration:line-through}
 .walk>b{font-size:17px;color:#7be3ac}
 .g.inw{border-inline-start:5px solid var(--ok)}
+details.fins{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 12px;margin:12px 0}
+details.fins summary{cursor:pointer;font-weight:700;padding:12px 0;color:var(--ok)}
+.frow{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.frow .num{width:34px;height:34px;font-size:14px;flex:none}
+.frow .ft{flex:1;text-align:right;text-decoration:line-through;color:var(--mut);font-weight:600}
 .shead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:18px 2px 8px;padding-top:12px;border-top:2px solid var(--line)}
 .shead.fin{opacity:.55}
 .sname{font-size:18px;font-weight:700;direction:ltr;text-align:right}
@@ -360,20 +365,22 @@ function renderRoute(gs,ok,bad,secI){
   let chunks='';
   for(let k=0;k<gs.length;k+=10){const part=gs.slice(k,k+10).map(navTo),prev=k===0?S.start:navTo(gs[k-1]);chunks+=`<a class="btn" href="${esc(gmaps(part[part.length-1],prev,part.slice(0,-1)))}" target="_blank" rel="noopener">🗺️ مسار ${k+1}–${k+part.length}</a>`}
   let km=0,lastSt='';
+  gs.forEach((g,i)=>{const prev=i===0?S.startPt:gs[i-1];if(prev&&prev.lat!=null)km+=dist(prev,g)});
+  const AI=gs.map((g,i)=>i).filter(i=>!gs[i].done);
   const walk={},inWalk={};
-  if(S.walk)for(let i=0;i<gs.length;){let j=i+1;while(j<gs.length&&dist(gs[i],gs[j])<=0.1)j++;if(j-i>=3){const part=gs.slice(i,j);walk[i]={part,far:Math.max(...part.map(g=>dist(gs[i],g)))};for(let k=i;k<j;k++)inWalk[k]=1;i=j}else i++}
+  if(S.walk)for(let v=0;v<AI.length;){const i=AI[v];let w=v+1;while(w<AI.length&&dist(gs[i],gs[AI[w]])<=0.1)w++;if(w-v>=3){const part=AI.slice(v,w).map(k=>gs[k]);walk[i]={part,far:Math.max(...part.map(g=>dist(gs[i],g)))};AI.slice(v,w).forEach(k=>{inWalk[k]=1});v=w}else v++}
   const mergedNote=(S.merged||[]).length?`<div class="panel" style="padding:12px 14px;border-color:var(--blue)"><b>📍 جمعت شوارع قريبة</b>${S.merged.map(m=>`<div class="sub" style="font-size:14px;margin-top:4px"><span dir="ltr">${esc(m.street)}</span>: ستوب ${esc(ranges(m.nos))} صار بعد ستوب ${esc(ranges(m.after))} (المسافة ${m.m} م)</div>`).join('')}<p class="note">رقم ستوب الورقة مكتوب على كل عنوان، عشان تلقاه في الاسكنر.</p></div>`:'';
   const sk=g=>(g.list[0].street+'|'+(g.list[0].city||'')).toLowerCase();
-  const cards=gs.map((g,i)=>{
+  const cards=AI.map((i,vi)=>{const g=gs[i];
     let head='';
     if(sk(g)!==lastSt){
-      lastSt=sk(g);let j=i;const run=[];while(j<gs.length&&sk(gs[j])===lastSt)run.push(gs[j++]);
+      lastSt=sk(g);let j=vi;const run=[];while(j<AI.length&&sk(gs[AI[j]])===lastSt)run.push(gs[AI[j++]]);
       const all=run.every(x=>x.done),cnt=run.reduce((t,x)=>t+x.list.length,0);let btns='';
       for(let k=0;k<run.length;k+=10){const part=run.slice(k,k+10).map(navTo);btns+=`<a class="btn sroute" href="${esc(gmaps(part[part.length-1],null,part.slice(0,-1)))}" target="_blank" rel="noopener">🗺️ ${run.length>10?`مسار ${k+1}–${k+part.length}`:'مسار الشارع'} (${part.length})</a>`}
       btns+=`<button class="sdone" data-a="sdone" data-run="${esc(run.map(x=>x.list.map(s=>s.id).join(',')).join(','))}">${all?'✓ خلصت الشارع':'✓ تم الشارع'}</button>`;
       head=`<div class="shead${all?' fin':''}"><div class="sname">${esc(g.list[0].street)} <span class="sub">· ${cnt} عنوان</span></div><div class="sbtns">${btns}</div></div>`;
     }
-    const prev=i===0?S.startPt:gs[i-1],d=prev&&prev.lat!=null?dist(prev,g):0;km+=d;
+    const prev=i===0?S.startPt:gs[i-1],d=prev&&prev.lat!=null?dist(prev,g):0;
     const si=secI(g),multi=g.list.length>1,s0=g.list[0],nos=g.list.map(s=>s.no).filter(x=>x!=null),pcs=g.list.reduce((t,s)=>t+(s.pcs||0),0);
     const title=multi?(new Set(g.list.map(s=>s.street)).size===1?`${esc(s0.street)} ${esc([...new Set(g.list.map(s=>s.num+s.add))].join(', '))}`:esc(g.list.map(label).join(' · '))):esc(label(s0));
     const mem=g.list.map(s=>`<div class="m${s.done?' done':''}" data-id="${s.id}"><span class="ml">${esc(label(s))}${s.no!=null?` <span class="sub">(ستوب ${esc(s.no)})</span>`:''}${s.pcs>1?` <span class="sub">· ${esc(s.pcs)} طرود</span>`:''}</span><button class="tick" data-a="tick" aria-label="خلصت">✓</button></div>`).join('');
@@ -388,6 +395,9 @@ function renderRoute(gs,ok,bad,secI){
       <div class="acts${multi?'':' one'}"><a class="btn go" href="${esc(gmaps(navTo(g)))}" target="_blank" rel="noopener">${g.door?'روح للباب ←':'روح ←'}</a><button class="door${g.door?' saved':''}" data-a="door">${g.door?'✓ الباب محفوظ':'📍 احفظ مكان الباب'}</button>${multi?'':`<button class="tick${s0.done?' on':''}" data-a="tick" aria-label="خلصت">✓</button>`}</div>
     </div>`;
   }).join('');
+  const FI=gs.map((g,i)=>i).filter(i=>gs[i].done);
+  const finHtml=FI.length?`<details class="fins"><summary>✓ اللي خلصتها (${FI.reduce((t,i)=>t+gs[i].list.length,0)} عنوان) · اضغط تشوفها</summary>${FI.map(i=>{const g=gs[i];return `<div class="frow"><span class="num">${i+1}</span><span class="ft" dir="ltr">${esc(g.list.length>1?g.list[0].street+' '+g.list.map(x=>x.num+x.add).join(', '):label(g.list[0]))}</span><button class="sdone" data-a="undo" data-run="${esc(g.list.map(x=>x.id).join(','))}">↩ رجّعها</button></div>`}).join('')}</details>`:'';
+  const allDone=!AI.length?`<div class="empty" style="margin:10px 0"><div style="font-size:22px;font-weight:700;color:var(--ok)">خلصت الشفت كامل 👏</div>الله يعطيك العافية.</div>`:'';
   const last=gs[gs.length-1],back=last&&S.startPt?dist(last,S.startPt):0;km+=back;
   let seat='';const cb=next<0?-1:Math.floor(next/10);
   if(cb>=0){
@@ -400,8 +410,8 @@ function renderRoute(gs,ok,bad,secI){
   }
   R.innerHTML=seat+mergedNote+(bad.length?`<div class="panel" style="border-color:var(--bad)"><b class="err">رتبت ${ok.length} من ${S.items.length} عنوان. ${bad.length} عنوان ما لقيت مكانه، تلقاهم تحت بالأحمر.</b></div>`:'')+
   `<div class="panel"><h2>المسار كامل · ${gs.length} ستوب</h2><p class="hint">كل زر يفتح Google Maps بعشرة ستوبات. العمارة تنحسب ستوب واحد. المسافة مع الرجعة للمستودع تقريبًا ${km.toFixed(1)} كم بخط مستقيم.</p><div class="chunks">${chunks}</div></div>
-  <div class="start"><span class="pin">🏠</span><div><b>${esc(S.start)}</b><div class="sub">نقطة البداية</div></div></div>${cards}`+
-  (last?`<div class="start"><span class="pin">🏠</span><div><a href="${esc(gmaps(S.start,navTo(last)))}" target="_blank" rel="noopener">${esc(S.start)}</a><div class="sub">الرجعة للمستودع · ${kmTxt(back)}</div></div></div>`:'')+
+  <div class="start"><span class="pin">🏠</span><div><b>${esc(S.start)}</b><div class="sub">نقطة البداية</div></div></div>${cards}${allDone}`+
+  (last?`<div class="start"><span class="pin">🏠</span><div><a href="${esc(gmaps(S.start,navTo(last)))}" target="_blank" rel="noopener">${esc(S.start)}</a><div class="sub">الرجعة للمستودع · ${kmTxt(back)}</div></div></div>`:'')+finHtml+
   (bad.length?`<div class="panel" style="border-color:var(--bad)"><h2 class="err">ما لقيت مكان ${bad.length} عنوان</h2><p class="hint">تأكد من الرمز البريدي ورقم البيت. صحّحها في «العناوين» واضغط «رتّب» مرة ثانية.</p>${bad.map(s=>`<div class="sub" dir="ltr" style="text-align:right">${s.no!=null?esc(s.no)+'. ':''}${esc(full(s))}${s.netErr?' (مشكلة اتصال)':' (ما انلقى)'}</div>`).join('')}</div>`:'');
 }
 function renderVan(gs,secs){
@@ -502,6 +512,7 @@ function batchToast(before){
 $('v-route').addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const before=curBatch();
+  if(b.dataset.a==='undo'){const ids=new Set(b.dataset.run.split(','));S.items.forEach(x=>{if(ids.has(x.id))x.done=false});save();render();toast('رجّعتها للقائمة');return}
   if(b.dataset.a==='bdone'){const ids=new Set(b.dataset.run.split(','));S.items.forEach(x=>{if(ids.has(x.id))x.done=true});save();render();batchToast(before);return}
   if(b.dataset.a==='sdone'){const ids=new Set(b.dataset.run.split(','));const its=S.items.filter(x=>ids.has(x.id));const to=!its.every(x=>x.done);its.forEach(x=>{x.done=to});save();render();if(!batchToast(before)&&to)toast('خلصت الشارع ✓');return}
   if(b.dataset.a==='tick'){const s=S.items.find(x=>x.id===b.closest('[data-id]').dataset.id);if(s){s.done=!s.done;save();render();batchToast(before)}return}
