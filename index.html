@@ -304,7 +304,8 @@ const COL=['#ff7a1a','#2e9bff','#22b36b','#b45cff','#ff4d6d','#d9a400','#14b8a6'
 function vanSecs(gs){
   const W=g=>S.vanBy==='pcs'?g.list.reduce((t,s)=>t+(s.pcs||1),0):g.list.length;
   // نجمع العمارات المتتالية في نفس الشارع، عشان الشارع ما ينقسم
-  const st=[];for(const g of gs){const k=g.list[0].street.toLowerCase(),l=st[st.length-1];if(l&&l.k===k)l.gs.push(g);else st.push({k,street:g.list[0].street,gs:[g]})}
+  // الباص: كل شارع في مكان واحد، حتى لو الورقة ترجع له مرة ثانية
+  const sm=new Map(),st=[];for(const g of gs){const k=(g.list[0].street+'|'+(g.list[0].city||'')).toLowerCase();if(!sm.has(k)){const x={k,street:g.list[0].street,gs:[]};sm.set(k,x);st.push(x)}sm.get(k).gs.push(g)}
   st.forEach(x=>{x.w=x.gs.reduce((t,g)=>t+W(g),0)});
   const n=st.length,N=Math.max(1,Math.min(S.vanN||6,n)),pre=[0];st.forEach(x=>pre.push(pre[pre.length-1]+x.w));
   const INF=1e12,dp=Array.from({length:N+1},()=>Array(n+1).fill(INF)),cut=Array.from({length:N+1},()=>Array(n+1).fill(0));dp[0][0]=0;
@@ -368,7 +369,7 @@ function renderVan(gs,secs){
   const anyP=gs.some(g=>g.list.some(s=>s.pcs)),pc=l=>l.reduce((t,s)=>t+(s.pcs||1),0);
   V.innerHTML=`<div class="panel" style="padding:12px 14px"><div class="row" style="margin:0;align-items:center;justify-content:space-between"><b style="flex:0 1 auto">عدد أقسام الباص</b><select id="vanN" style="flex:0 1 140px">${[2,3,4,5,6,7,8].map(n=>`<option value="${n}"${n===(S.vanN||6)?' selected':''}>${n} (A–${LET[n-1]})</option>`).join('')}</select></div>
   <label class="chk"><input type="radio" name="vanBy" value="stops"${S.vanBy!=='pcs'?' checked':''}>قسّم على عدد الستوبات</label><label class="chk"><input type="radio" name="vanBy" value="pcs"${S.vanBy==='pcs'?' checked':''}>قسّم على عدد الطرود</label>
-  <p class="note">القسم A أول اللي توصله. الأقسام بنفس ترتيب المسار، والشارع الواحد ما ينقسم بين قسمين.</p></div>`+
+  <p class="note">القسم A أول اللي توصله. كل شارع طروده كلها في قسم واحد، حتى لو الورقة ترجع له مرة ثانية. ترتيب المسار نفسه يبقى زي الورقة.</p></div>`+
   secs.map((sec,si)=>{const ls=sec.st.flatMap(x=>x.gs.flatMap(g=>g.list));
     return `<div class="vsec" style="--c:${COL[si]}"><div class="vhd"><span class="vl">${LET[si]}</span><div><b style="font-size:20px">قسم ${LET[si]}</b><div class="sub">${sec.st.length} شارع · ${ls.length} عنوان${anyP?` · ${pc(ls)} طرد`:''}</div></div></div>`+
     sec.st.map(x=>{const l=x.gs.flatMap(g=>g.list),b=x.gs.filter(g=>g.list.length>1).length;return `<div class="vrow"><div><div class="vst">${esc(x.street)}</div><div class="sub" dir="ltr" style="text-align:right">${esc(l.map(s=>s.num+s.add).join(', '))}${b?` · 🏢`:''}</div></div><div class="vcnt"><b>${l.length}</b>عنوان${anyP?`<br>${pc(l)} طرد`:''}</div></div>`}).join('')+`</div>`}).join('');
