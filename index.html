@@ -84,6 +84,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 .seat i{font-style:normal;display:inline-block;min-width:22px;text-align:center;border-radius:6px;color:#fff;font-size:13px;padding:0 4px;margin-inline-start:4px}
 .walk{background:#0f2a1d;border:2px solid var(--ok);border-radius:16px;padding:12px;margin:6px 0 8px}
 .walk.fin{opacity:.55}
+.wl{list-style:none;margin:6px 0 2px;padding:0}.wl li{font-size:16px;font-weight:600;margin:2px 0;text-align:right}.wl li::before{content:'🚶 ';}.wl li.d{opacity:.45;text-decoration:line-through}
 .walk>b{font-size:17px;color:#7be3ac}
 .g.inw{border-inline-start:5px solid var(--ok)}
 .shead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:18px 2px 8px;padding-top:12px;border-top:2px solid var(--line)}
@@ -378,7 +379,7 @@ function renderRoute(gs,ok,bad,secI){
     const mem=g.list.map(s=>`<div class="m${s.done?' done':''}" data-id="${s.id}"><span class="ml">${esc(label(s))}${s.no!=null?` <span class="sub">(ستوب ${esc(s.no)})</span>`:''}${s.pcs>1?` <span class="sub">· ${esc(s.pcs)} طرود</span>`:''}</span><button class="tick" data-a="tick" aria-label="خلصت">✓</button></div>`).join('');
     let wh='';
     if(walk[i]){const w=walk[i],ls=w.part.flatMap(x=>x.list),pc=ls.reduce((t,x)=>t+(x.pcs||1),0),done=w.part.every(x=>x.done);
-      wh=`<div class="walk${done?' fin':''}"><b>🚶 وقّف هنا ووصّلها مشي</b><div class="sub">${w.part.length} ستوبات · ${ls.length} عنوان${pc>ls.length?' · '+pc+' طرد':''} · أبعد واحد ${kmTxt(w.far)}</div><div class="row" style="margin-top:6px"><a class="btn go" style="font-size:16px" href="${esc(gmaps(navTo(w.part[0])))}" target="_blank" rel="noopener">🅿️ روح لنقطة الوقوف</a><button class="sdone" data-a="bdone" data-run="${esc(ls.map(x=>x.id).join(','))}">${done?'✓ خلصت الوقفة':'✓ تم الوقفة'}</button></div></div>`}
+      wh=`<div class="walk${done?' fin':''}"><b>🚶 وقّف هنا ووصّلها مشي</b><div class="sub">${w.part.length} ستوبات · ${ls.length} عنوان${pc>ls.length?' · '+pc+' طرد':''} · أبعد واحد ${kmTxt(w.far)}</div><ul class="wl">${ls.map(x=>`<li class="${x.done?'d':''}"><span dir="ltr">${esc(label(x))}</span>${x.no!=null?` <span class="sub">(ستوب ${esc(x.no)})</span>`:''}</li>`).join('')}</ul><div class="row" style="margin-top:6px"><a class="btn go" style="font-size:16px" href="${esc(gmaps(navTo(w.part[0])))}" target="_blank" rel="noopener">🅿️ روح لنقطة الوقوف</a><button class="sdone" data-a="bdone" data-run="${esc(ls.map(x=>x.id).join(','))}">${done?'✓ خلصت الوقفة':'✓ تم الوقفة'}</button></div></div>`}
     return head+wh+`<div class="g${g.done?' fin':''}${i===next?' next':''}${inWalk[i]?' inw':''}" data-g="${esc(g.k)}"${multi?'':` data-id="${s0.id}"`}>
       <div class="gh"><div><div class="num">${i+1}</div><div class="vb" style="background:${COL[si]}"><small>قسم</small>${LET[si]}</div></div>
       <div>${multi?`<span class="bld">🏢 نفس العمارة · ${g.list.length} عناوين</span>`:''}<div class="gt">${title}</div>
