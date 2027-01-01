@@ -112,6 +112,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc)}
 .mn.done .mhit{opacity:.55;border-color:var(--line)}.mn.done .mdot{background:var(--ok)}
 .mdet{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:6px;padding:4px 10px}
 .mdet .m{font-size:15px}
+.msec{position:relative;z-index:1;margin:4px auto 14px;width:max-content;background:var(--c);color:#fff;font-weight:700;font-size:17px;border-radius:12px;padding:4px 16px;box-shadow:0 0 0 5px var(--bg)}
 .mgo{min-height:44px;background:var(--blue);color:#fff;font-size:14px;padding:0 12px;flex:none}
 .toast{position:fixed;inset-inline:14px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:612px;margin:0 auto;background:#0b1022;border:1px solid var(--line);color:#fff;border-radius:14px;padding:12px 16px;display:none;z-index:9;box-shadow:0 8px 30px #000a}
 .toast.show{display:block}
@@ -392,12 +393,13 @@ function renderVan(gs,secs){
 function renderMap(gs,secI){
   const M=$('v-map');
   if(!gs.length){M.innerHTML=`<div class="empty">رتّب العناوين أول، وبعدها يطلع طريقك هنا.</div>`;return}
-  const st=[];for(const g of gs){const k=g.list[0].street.toLowerCase(),l=st[st.length-1];if(l&&l.k===k)l.gs.push(g);else st.push({k,street:g.list[0].street,gs:[g]})}
-  const cur=st.findIndex(x=>x.gs.some(g=>!g.done));
-  M.innerHTML=`<p class="hint" style="margin:0 4px 6px">طريقك شارع بعد شارع (${st.length} شارع). اللون والحرف هو قسم الباص. اضغط على شارع تشوف عناوينه.</p><div class="mapw" id="mapw"><svg id="mapsvg" aria-hidden="true"></svg>`+st.map((x,i)=>{
+  const st=[];for(const g of gs){const k=(g.list[0].street+'|'+(g.list[0].city||'')).toLowerCase(),l=st.find(x=>x.k===k);if(l)l.gs.push(g);else st.push({k,street:g.list[0].street,gs:[g]})}
+  const cur=st.findIndex(x=>x.gs.some(g=>!g.done));let ps=-1;
+  M.innerHTML=`<p class="hint" style="margin:0 4px 6px">الشوارع بنفس ترتيب الباص (${st.length} شارع)، كل شارع مرة وحدة. اللون والحرف هو قسم الباص. اضغط على شارع تشوف عناوينه.</p><div class="mapw" id="mapw"><svg id="mapsvg" aria-hidden="true"></svg>`+st.map((x,i)=>{
     const si=secI(x.gs[0]),done=x.gs.every(g=>g.done),l=x.gs.flatMap(g=>g.list);
     const det=i===mapOpen?`<div class="mdet">${x.gs.map(g=>`<div class="m${g.done?' done':''}"><span class="ml">${esc(g.list.map(s=>s.num+s.add).join(', '))}${g.list.length>1?' 🏢':''}</span>${g.done?'<span>✓</span>':`<a class="btn mgo" href="${esc(gmaps(navTo(g)))}" target="_blank" rel="noopener">روح ←</a>`}</div>`).join('')}</div>`:'';
-    return `<div class="mn ${i%2?'r':'l'}${done?' done':i===cur?' cur':''}" style="--c:${COL[si]}"><button class="mhit" data-s="${i}"><span class="mdot">${done?'✓':LET[si]}</span><span class="mtx"><b dir="ltr">${esc(x.street)}</b><small>${l.length} عنوان${i===cur?' · <em>أنت هنا</em>':''}</small></span></button>${det}</div>`;
+    const hd=si!==ps?(ps=si,`<div class="msec" style="--c:${COL[si]}">قسم ${LET[si]}</div>`):'';
+    return hd+`<div class="mn ${i%2?'r':'l'}${done?' done':i===cur?' cur':''}" style="--c:${COL[si]}"><button class="mhit" data-s="${i}"><span class="mdot">${done?'✓':LET[si]}</span><span class="mtx"><b dir="ltr">${esc(x.street)}</b><small>${l.length} عنوان${i===cur?' · <em>أنت هنا</em>':''}</small></span></button>${det}</div>`;
   }).join('')+`</div>`;
   if(M.classList.contains('on'))drawMap();
 }
